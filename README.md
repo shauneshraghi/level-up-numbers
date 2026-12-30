@@ -14,6 +14,6 @@ Open `index.html` in a modern browser. There is no build step: `game.js` is the 
 
 ## Publish
 
-**Netlify:** drag the whole project folder onto the site's Deploys page (not just `index.html`).
+**Netlify:** the site is connected to this repository. Pull requests get a preview link, and merging to `main` publishes.
 
 **GitHub Pages:** The included GitHub Actions workflow deploys the site to GitHub Pages on pushes to `main`. In the repository, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** if it is not already selected.
