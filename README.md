@@ -2,11 +2,12 @@
 
 A mobile-friendly 3D number runner. Drag left and right (or use the arrow keys) to steer.
 
-- Orange blocks add to your number, red blocks take away.
-- An operator block or gate (`+` `−` `×` `÷`) changes what the next number block does.
+- Number blocks stack up in front of you and get pushed along. They count only when they go through a gate.
+- The gate's sign decides what they do: `+` adds the blocks, `−` takes them away. Red blocks are negative, so `−` turns them into a gain.
+- Before the finish, push an equation together: number, symbol, number. The last symbol applies the purple answer to your number.
 - Bump green runners (smaller than you) to absorb them. Red runners are bigger and end the run.
-- Dodge walls, rollers and holes. There is no time limit: a level ends only at the finish line.
-- After the finish, smash as many number walls as you can for coins. Spend coins on upgrades and finish levels to unlock styles.
+- Walls and rollers knock blocks off your stack. Holes end the run. There is no time limit.
+- After the finish, knock down number boards for cash to spend on upgrades. Finish levels to unlock styles.
 
 ## Play locally
 

@@ -135,6 +135,7 @@ function labelMat(text) {
   if (!labels.has(text)) labels.set(text, new THREE.MeshBasicMaterial({ map: makeLabelTexture(text), transparent: true, depthWrite: false }));
   return labels.get(text);
 }
+function numberCube(color, text) { const g = new THREE.Group(); g.add(mesh(G.cube, color, 0, .72, 0), label(text, 1.15, 0, .74, .6)); return g; }
 function label(text, w, x, y, z) { const m = mesh(G.plane, labelMat(text), x, y, z, w, w / 2, 1); m.castShadow = false; m.renderOrder = 2; return m; }
 
 /* ---------- characters ---------- */
@@ -334,8 +335,9 @@ function shout(t) { const e = $('shout'); e.textContent = t; e.classList.remove(
 
 /* ---------- level builder ---------- */
 const HALF = 3.3, SLICE = 4;
-const RED = 0xf23554, ORANGE = 0xff9327, OPC = { '+': 0x35c94a, '×': 0x2489f0, '−': 0xf23554, '÷': 0xa04df0 };
-const WALLS = []; for (let e = 1; e < 12; e++) for (const m of [1, 2.5, 5]) WALLS.push(m * Math.pow(10, e));
+const RED = 0xf23554, ORANGE = 0xff9327, PURPLE = 0x9a4df5, GAP = 1.5, OPC = { '+': 0x35c94a, '×': 0x2489f0, '−': 0xf23554, '÷': 0xa04df0 };
+const WALLS = []; for (let e = 1; e < 12; e++) for (const m of [1, 2, 5]) WALLS.push(m * Math.pow(10, e));
+const BONUS = [0x53e08a, 0x8bea5a, 0xc9ea52, 0xffdf57, 0xffb84f, 0xff8a55, 0xff6170, 0xf558b8, 0xb978ff];
 const WALL_COLORS = [0x49d85d, 0x2fc7c9, 0x2f9bf0, 0x6a6cf5, 0xa04df0, 0xe648c0, 0xf23554, 0xff7a2b, 0xffc21f];
 function random(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
@@ -350,19 +352,17 @@ function buildLevel(level) {
   const rnd = random(level * 7919 + 13), pick = a => a[Math.floor(rnd() * a.length)], int = (a, b) => a + Math.floor(rnd() * (b - a + 1)), side = () => rnd() < .5 ? -1 : 1;
   const group = new THREE.Group(), objects = [], holes = [], theme = THEMES[(level - 1) % THEMES.length];
   const put = (type, d, x, node, extra) => { node.position.x += x; node.position.z = -d; group.add(node); const o = Object.assign({ type, d, x, node }, extra); objects.push(o); return o; };
-  const cube = (d, x, color, text, extra) => {
-    const g = new THREE.Group(); g.add(mesh(G.cube, color, 0, .72, 0), label(text, 1.15, 0, .74, .6)); put('cube', d, x, g, Object.assign({ color }, extra));
-  };
+  const cube = (d, x, color, text, extra) => put('cube', d, x, numberCube(color, text), Object.assign({ color }, extra));
   const top = Math.min(5 + level, 25);
-  const num = (d, x, v) => cube(d, x, ORANGE, String(v), { value: v });
-  const neg = (d, x, v) => cube(d, x, RED, '-' + v, { value: -v });
-  const op = (d, x, s) => cube(d, x, OPC[s], s, { op: s });
+  const num = (d, x, v, extra) => cube(d, x, ORANGE, String(v), Object.assign({ value: v }, extra));
+  const neg = (d, x, v, extra) => cube(d, x, RED, '-' + v, Object.assign({ value: -v }, extra));
+  const op = (d, x, s, last) => cube(d, x, OPC[s], s, { op: s, last, eq: true });
   const gate = (d, left, right) => {
     const g = new THREE.Group();
     [left, right].forEach((s, i) => {
-      const x = i ? HALF / 2 : -HALF / 2, c = OPC[s[0]];
+      const x = i ? HALF / 2 : -HALF / 2, c = OPC[s];
       const panel = mesh(G.box, mat(c, { transparent: true, opacity: .55, side: THREE.DoubleSide }), x, 1.5, 0, HALF - .3, 2.2, .08); panel.castShadow = false;
-      g.add(panel, mesh(G.cyl, c, x - HALF / 2 + .1, 1.6, 0, .2, 3.2, .2), mesh(G.cyl, c, x + HALF / 2 - .1, 1.6, 0, .2, 3.2, .2), label(s, 2.7, x, 1.55, .1));
+      g.add(panel, mesh(G.cyl, c, x - HALF / 2 + .1, 1.9, 0, .24, 3.8, .24), mesh(G.cyl, c, x + HALF / 2 - .1, 1.9, 0, .24, 3.8, .24), label(s, 4, x, 1.5, .1));
     });
     put('gate', d, 0, g, { left, right });
   };
@@ -383,36 +383,46 @@ function buildLevel(level) {
   };
 
   // Each section places things from distance d and returns how much track it used.
-  const sections = {
-    pairs(d) { const n = int(3, 4); for (let i = 0; i < n; i++) { const s = side(); num(d + i * 6, s * 1.7, int(1, top)); if (level > 1 || i % 2) neg(d + i * 6, -s * 1.7, int(1, Math.min(3 + level, 20))); } return n * 6 + 3; },
-    train(d) { const s = side(), n = 6; for (let i = 0; i < n; i++) num(d + i * 2.3, s * Math.cos(i / (n - 1) * Math.PI) * 1.8, int(1, Math.ceil(top / 2))); return n * 2.3 + 6; },
-    ops(d) { const s = side(); op(d, s * 1.7, rnd() < .75 ? '×' : '+'); op(d, -s * 1.7, pick(['÷', '−'])); num(d + 8, -1.7, int(2, 3)); num(d + 8, 1.7, int(2, level > 6 ? 4 : 3)); num(d + 14, side() * 1.2, int(1, top)); return 21; },
-    gates(d) {
-      const pairs = [['+' + int(5, 8 + level * 2), '−' + int(3, 6 + level)], ['×2', '+' + int(8, 12 + level * 4)], ['×2', '÷2'], ['+' + int(10, 14 + level * 2), '÷2']];
-      if (level > 2) pairs.push(['×3', '×2'], ['×3', '−' + int(10, 20 + level * 3)]);
-      const p = pick(pairs); if (rnd() < .5) p.reverse(); gate(d, p[0], p[1]); return 12;
-    },
-    signs(d) { const p = pick([['+', '−'], ['×', '÷'], ['×', '−']]); if (rnd() < .5) p.reverse(); gate(d, p[0], p[1]); const v = int(2, 4); for (const x of [-1.7, 0, 1.7]) num(d + 7, x, v); return 17; },
-    rivals(d) {
-      const n = level < 3 ? 2 : 3; let k = 0;
-      for (let i = 0; i < n; i++) { const s = side(); rival(d + k, s * 1.6, .25 + rnd() * .55); if (level > 1 && (i || level > 3)) rival(d + k + .8, -s * 1.6, 1.3 + rnd() * 2.5); k += 9.5; }
-      return k + 16;
-    },
-    walls(d) { let s = side(); for (let i = 0; i < 3; i++) { wall(d + i * 10, s * 1.95, level > 7 && i === 1); num(d + i * 10, -s * 1.95, int(2, top)); s = -s; } return 34; },
-    rollers(d) { roller(d, 1); num(d + 7, side() * 1.7, int(3, top)); roller(d + 14, -1); return 25; },
+  // "collect" sections hand out blocks to push; a + / - gate then decides what they do.
+  const collect = {
+    pairs(d) { const n = int(3, 4); for (let i = 0; i < n; i++) { const s = side(); num(d + i * 6.5, s * 1.7, int(1, top)); if (level > 1 || i % 2) neg(d + i * 6.5, -s * 1.7, int(1, Math.min(3 + level, 20))); } return n * 6.5; },
+    train(d) { const s = side(), n = 6; for (let i = 0; i < n; i++) num(d + i * 3, s * Math.cos(i / (n - 1) * Math.PI) * 1.8, int(1, Math.ceil(top / 2))); return n * 3; },
+    walls(d) { let s = side(); for (let i = 0; i < 3; i++) { wall(d + i * 11, s * 1.95, level > 7 && i === 1); num(d + i * 11, -s * 1.95, int(2, top)); s = -s; } return 31; },
+    rollers(d) { roller(d, 1); num(d + 7, side() * 1.7, int(3, top)); num(d + 10, side() * 1.7, int(3, top)); roller(d + 18, -1); num(d + 25, side() * 1.7, int(3, top)); return 30; },
     holes(d) {
-      d = Math.ceil(d / SLICE) * SLICE; let s = side();
-      for (let i = 0; i < 2; i++) { const at = d + i * 20; holes.push({ from: at, to: at + 8, s }); if (i) op(at + 4, -s * 1.8, '×'); else num(at + 4, -s * 1.8, int(2, top)); s = -s; }
-      num(d + 34, 0, int(2, 3)); return 44;
+      const start = d; d = Math.ceil(d / SLICE) * SLICE; let s = side();
+      for (let i = 0; i < 2; i++) { const at = d + i * 20; holes.push({ from: at, to: at + 8, s }); num(at + 2, -s * 1.8, int(2, top)); num(at + 6, -s * 1.8, int(2, top)); s = -s; }
+      return d - start + 32;
     }
   };
-  const goal = Math.min(330 + level * 14, 520), bag = ['pairs', 'train', 'ops', 'gates', 'signs', 'rivals'];
-  if (level > 1) bag.push('walls'); if (level > 2) bag.push('rollers'); if (level > 3) bag.push('holes');
-  let d = 24, queue = ['pairs', 'gates', 'rivals'], lastName = '';
+  const signs = d => { if (rnd() < .5) gate(d, '+', '−'); else gate(d, '−', '+'); return 13; };
+  const rivals = d => {
+    const n = level < 3 ? 2 : 3; let k = 0;
+    for (let i = 0; i < n; i++) { const s = side(); rival(d + k, s * 1.6, .25 + rnd() * .55); if (level > 1 && (i || level > 3)) rival(d + k + .8, -s * 1.6, 1.3 + rnd() * 2.5); k += 9.5; }
+    return k + 14;
+  };
+  // Build a sum from left to right, then the last symbol applies the answer to the player.
+  const equation = d => {
+    const terms = level < 4 ? 2 : 3, eq = { eq: true }; let k = 0;
+    for (let i = 0; i < terms; i++) {
+      const s = side(); num(d + k, s * 1.7, int(2, level > 8 ? 6 : 4), eq); neg(d + k, -s * 1.7, int(2, 5), eq); k += 8;
+      const last = i === terms - 1, o = side(); op(d + k, o * 1.7, last || rnd() < .5 ? '×' : '+', last); op(d + k, -o * 1.7, last ? '−' : pick(['×', '+', '÷']), last); k += 8;
+    }
+    put('sum', d + k - 4, 0, new THREE.Group()); return k;
+  };
+  const goal = Math.min(270 + level * 13, 440), names = ['pairs', 'train'];
+  if (level > 1) names.push('walls'); if (level > 2) names.push('rollers'); if (level > 3) names.push('holes');
+  let d = 22, bag = [], round = 0;
   while (d < goal) {
-    if (!queue.length) { queue = bag.slice(); for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [queue[i], queue[j]] = [queue[j], queue[i]]; } if (queue[0] === lastName) queue.push(queue.shift()); queue.splice(3, 0, 'gates'); }
-    lastName = queue.shift(); d += sections[lastName](d) + 5;
+    for (let i = 0; i < 2; i++) {
+      if (!bag.length) { bag = round ? names.slice() : ['pairs', 'train']; if (round) for (let k = bag.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [bag[k], bag[j]] = [bag[j], bag[k]]; } }
+      d += collect[bag.shift()](d) + 5;
+      if (level < 3 || rnd() < .45) break;
+    }
+    d += 4; d += signs(d); d += rivals(d); round++;
+    if (level > 5 && round === 2) d += equation(d) + 6;
   }
+  d += equation(d) + 2;
   const finish = Math.ceil((d + 8) / SLICE) * SLICE, walls = [], gap = 6.5;
   const last = finish + 14 + WALLS.length * gap + 14;
 
@@ -420,7 +430,7 @@ function buildLevel(level) {
   const edge = mat(theme.rail);
   for (let i = -4; i * SLICE < last; i++) {
     const from = i * SLICE, h = holes.find(o => from >= o.from && from < o.to), bonus = from >= finish;
-    const color = bonus ? (i % 2 ? 0xfff0b8 : 0xffe07a) : (Math.floor(i / 1) % 2 ? theme.a : theme.b);
+    const color = bonus ? BONUS[Math.floor((from - finish) / 12) % BONUS.length] : (Math.floor(i / 1) % 2 ? theme.a : theme.b);
     const s = mesh(G.box, mat(color, { roughness: .7 }), h ? -h.s * HALF / 2 : 0, -.5, -(from + SLICE / 2), h ? HALF : HALF * 2, 1, SLICE); s.castShadow = false; s.receiveShadow = true; group.add(s);
     objects.push({ type: 'floor', d: from, node: s });
     for (const k of [-1, 1]) if (!h || h.s !== k) { const r = mesh(G.box, edge, k * (HALF + .1), -.42, -(from + SLICE / 2), .2, 1.2, SLICE); r.castShadow = false; group.add(r); objects.push({ type: 'floor', d: from, node: r }); }
@@ -431,40 +441,76 @@ function buildLevel(level) {
   arch.add(mesh(G.slab, 0xf23554, 0, 4.9, 0, HALF * 2 + 1, 1.2, .4), label('FINISH', 3.4, 0, 4.95, .25));
   for (let a = 0; a < 12; a++) for (let b = 0; b < 2; b++) { const q = mesh(G.box, (a + b) % 2 ? 0x222831 : 0xffffff, -HALF + .275 + a * .55, .01, b * .55, .55, .03, .55); q.castShadow = false; arch.add(q); }
   arch.position.z = -finish; group.add(arch); objects.push({ type: 'floor', d: finish, node: arch });
-  // Number walls to smash.
+  // Number boards to knock down, alternating sides, with a podium behind the last one.
   WALLS.forEach((v, i) => {
     const g = new THREE.Group(), c = WALL_COLORS[i % WALL_COLORS.length], at = finish + 14 + i * gap;
-    g.add(mesh(G.slab, c, 0, 1.5, 0, HALF * 2 - .2, 3, .7), label(fmt(v), 3.8, 0, 1.6, .38)); g.position.z = -at; group.add(g);
+    g.add(mesh(G.slab, c, 0, 1.6, 0, HALF + 1.1, 3.2, .35), label(fmt(v), 3.6, 0, 1.7, .2)); g.position.x = (i % 2 ? -1 : 1) * (HALF - 1.1) / 2 * 1.02; g.position.z = -at; group.add(g);
     const o = { type: 'wall', d: at, node: g, value: v, color: c }; walls.push(o); objects.push(o);
   });
+  const podium = new THREE.Group(), pz = finish + 14 + WALLS.length * gap + 14;
+  podium.add(mesh(G.cyl, 0x2f9bf0, 0, -1, 0, 22, 1.2, 22), mesh(G.cyl, 0xffffff, 0, -.6, 0, 16, 1, 16), mesh(G.cyl, 0x2f9bf0, 0, -.3, 0, 10, .8, 10)); podium.position.z = -pz; group.add(podium); objects.push({ type: 'floor', d: pz, node: podium });
   scene.add(group); setTheme(theme);
   world = { group, objects, holes, finish, walls, level, speed: Math.min(9.6 + level * .14, 12.5) };
 }
 
 /* ---------- game state ---------- */
-let mode = 'start', run = null, player = null, combo = 0, comboT = 0, clock = 0, shake = 0, badge = null, tab = 'costume';
+let mode = 'start', run = null, player = null, combo = 0, comboT = 0, clock = 0, shake = 0, tab = 'costume';
 function dress() {
   if (player) { player.root.parent && player.root.parent.remove(player.root); player.dispose(); }
   const c = COSTUMES.find(i => i.id === save.costume && unlocked(i)) || COSTUMES[0], a = ACCESSORIES.find(i => i.id === save.accessory && unlocked(i)) || ACCESSORIES[0];
   save.costume = c.id; save.accessory = a.id;
   player = makeCharacter(c.color, c.id, a.id); player.setText(fmt(run ? run.number : startNumber())); scene.add(player.root);
 }
-function setOp(op) {
-  if (badge) { scene.remove(badge); badge = null; }
-  run.op = op;
-  if (op) { badge = new THREE.Group(); badge.add(mesh(G.cube, OPC[op], 0, 0, 0), label(op, 1.3, 0, .02, .6)); badge.scale.setScalar(.75); scene.add(badge); }
+// ----- pushed blocks -----
+// The first block sits right in front of the player; new ones join the far end.
+const slot = i => run.d + 1.7 + i * GAP;
+function pushBlock(node, value, color) {
+  const last = run.chain[run.chain.length - 1];
+  const text = node.children[1]; text.position.set(0, 1.36, .22); text.rotation.x = -.8; text.scale.set(1.45, .73, 1);
+  node.visible = true; node.rotation.set(0, 0, 0); run.chain.push({ node, value, color, x: last ? last.x : run.x, d: slot(run.chain.length), pop: 1 });
 }
+function toss(node, x) { world.objects.push({ type: 'loose', d: -node.position.z, node, fly: { vx: x, vy: 9, vz: -4 } }); }
+function dropChain(from = 0) { for (const b of run.chain.splice(from)) toss(b.node, (Math.random() - .5) * 9); }
+function updateChain(dt) {
+  let ahead = run.x;
+  run.chain.forEach((b, i) => {
+    b.x = lerp(b.x, ahead, 1 - Math.exp(-dt * 24)); b.d = lerp(b.d, slot(i), 1 - Math.exp(-dt * 30)); ahead = b.x; b.pop = Math.max(0, b.pop - dt * 5);
+    b.node.position.set(b.x, Math.abs(Math.sin(clock * 11 - i * .7)) * .07, -b.d); b.node.scale.setScalar(1 + Math.sin(b.pop * Math.PI) * .3);
+  });
+}
+// ----- equations -----
+const calc = (a, op, b) => op === '×' ? a * b : op === '−' ? a - b : op === '÷' ? (Math.round(a / b) || Math.sign(a * b)) : a + b;
+const signed = v => v < 0 ? '(' + v + ')' : String(v);
+function showEquation() {
+  dropNodes(run.chain); run.chain = []; const e = run.eq; if (e.v === null) return;
+  const add = (c, s) => { const n = numberCube(c, s); world.group.add(n); pushBlock(n, null, c); };
+  add(e.merged ? PURPLE : e.v < 0 ? RED : ORANGE, fmtSigned(e.v)); if (e.op) add(OPC[e.op], e.op);
+  run.chain.forEach((b, i) => { b.x = run.x; b.d = slot(i); });
+}
+const fmtSigned = v => v < 0 ? '-' + fmt(-v) : fmt(v);
+function dropNodes(list) { for (const b of list) world.group.remove(b.node); }
+function takeEquation(o) {
+  const e = run.eq, at = slot(run.chain.length), pop = (s, c) => word(s, run.x * .4, .4, -run.d + 3.2, '#fff', c, 3.6);
+  burst(run.x, 1.3, -at, [o.color, 0xffffff], 10, 5, .2); run.squash = .6;
+  if (o.op) {
+    if (e.v === null) return sfx.op();
+    if (o.last) return solve(o.op);
+    e.op = o.op; sfx.op();
+  } else if (e.v === null) { e.v = o.value; sfx.good(); }
+  else { const op = e.op || '+', v = calc(e.v, op, o.value); pop(e.v + op + signed(o.value) + '=' + v, '#6a22c9'); e.v = v; e.op = null; e.merged = true; o.value > 0 ? sfx.big() : sfx.bad(); }
+  showEquation();
+}
+function solve(op) { const v = run.eq.v; dropNodes(run.chain); run.chain = []; run.eq = { v: null, op: null, merged: false }; burst(run.x, 1.4, -run.d - 1.4, [PURPLE, 0xffffff, 0xffe45c], 20, 7, .24); apply(op, v, PURPLE); }
 function toStart(rebuild = true) {
   mode = 'start'; if (rebuild || !world || world.level !== save.level) buildLevel(save.level);
-  if (badge) { scene.remove(badge); badge = null; }
-  run = { number: startNumber(), shown: startNumber(), d: 0, x: 0, tx: 0, y: 0, op: null, squash: 0, back: 0, safe: 0, smashed: 0, eaten: 0, bonus: 0, t: 0 };
+  run = { number: startNumber(), shown: startNumber(), d: 0, x: 0, tx: 0, y: 0, chain: [], eq: { v: null, op: null, merged: false }, squash: 0, back: 0, safe: 0, smashed: 0, eaten: 0, bonus: 0, t: 0 };
   combo = 0; pedestal.visible = false; dress(); player.root.rotation.set(0, 0, 0);
   show('start'); refresh();
 }
 function show(id) { for (const s of ['start', 'style', 'result']) $(s).classList.toggle('hidden', s !== id); }
 function refresh() {
   $('levelNow').textContent = save.level; $('coinCount').textContent = fmt(save.coins); $('sound').textContent = save.sound ? '🔊' : '🔇';
-  $('startValue').textContent = fmt(startNumber()); $('startCost').textContent = '🪙 ' + fmt(startCost()); $('incomeValue').textContent = 'x' + incomeRate().toFixed(1); $('incomeCost').textContent = '🪙 ' + fmt(incomeCost());
+  $('startValue').textContent = fmt(startNumber()); $('startCost').textContent = '💵 ' + fmt(startCost()); $('incomeValue').textContent = 'x' + incomeRate().toFixed(1); $('incomeCost').textContent = '💵 ' + fmt(incomeCost());
   $('buyStart').classList.toggle('poor', save.coins < startCost()); $('buyIncome').classList.toggle('poor', save.coins < incomeCost());
   const all = COSTUMES.concat(ACCESSORIES).filter(i => i.at); $('styleCount').textContent = all.filter(unlocked).length + '/' + all.length;
   if (mode === 'start') $('fill').style.width = '0';
@@ -475,18 +521,19 @@ const MILESTONES = [[10, 'NICE!'], [100, 'GREAT!'], [1000, 'AWESOME!'], [1e4, 'A
 function setNumber(n, text, good, color) {
   const before = run.number; run.number = clamp(Math.floor(n), 1, MAX); run.squash = 1;
   const y = 3.3 + run.y;
-  word(text, run.x, y, -run.d - 1, '#fff', good ? '#1f9d3a' : '#d01f3f', good ? 3 : 2.6);
+  // Alternate sides so quick hits do not cover each other.
+  run.flip = !run.flip;
+  word(text, run.x + (run.flip ? 1.5 : -1.5), y, -run.d, '#fff', good ? '#1f9d3a' : '#d01f3f', 2.7);
   burst(run.x, 1.4, -run.d - .6, good ? [color || ORANGE, 0xffe45c, 0xffffff] : [RED, 0x8f1b2a], good ? 14 : 10, 5, .2, .6);
   if (good) { combo = comboT > 0 ? combo + 1 : 0; comboT = 1.6; sfx.good(); buzz(12); } else { combo = 0; sfx.bad(); buzz(50); }
   const m = MILESTONES.filter(q => before < q[0] && run.number >= q[0]).pop();
   if (m) { shout(m[1]); sfx.big(); confetti(run.x, 1, -run.d - 7, 30); burst(run.x, 1.5, -run.d, PARTY, 24, 9, .26, .9); run.ring = 1; }
 }
 function apply(op, v, color) {
-  const n = run.number;
-  if (op === '×') setNumber(n * v, '×' + v, true, color || OPC['×']);
-  else if (op === '÷') setNumber(n / v, '÷' + v, v === 1, OPC['÷']);
-  else if (op === '−') setNumber(n - v, '−' + v, false);
-  else setNumber(n + v, '+' + v, true, color || ORANGE);
+  const n = run.number, next = op === '×' ? n * v : op === '÷' ? n / v : op === '−' ? n - v : n + v;
+  // Taking away a red block really does add, so show what happened to the number.
+  const text = op === '×' ? '×' + v : op === '÷' ? '÷' + v : (next >= n ? '+' : '−') + fmt(Math.abs(v));
+  setNumber(next, text, next >= n, color);
 }
 function bump() {
   if (run.safe > 0) return;
@@ -494,7 +541,7 @@ function bump() {
   setNumber(run.number * .8, 'OUCH!', false);
 }
 function lose(kind, o) {
-  mode = 'lost'; run.t = 0; run.kind = kind; combo = 0; shake = 1; setOp(null); buzz(200);
+  mode = 'lost'; run.t = 0; run.kind = kind; combo = 0; shake = 1; dropChain(); buzz(200);
   if (kind === 'rival') { sfx.lose(); burst(run.x, 1.5, -run.d - .5, [0xffffff, 0xffd02e, RED], 26, 8, .26); word('POW!', run.x, 3, -run.d - 1, '#ffe23d', '#d01f3f', 4.5); }
   else sfx.fall();
   setTimeout(() => {
@@ -504,14 +551,14 @@ function lose(kind, o) {
   }, 1300);
 }
 function win() {
-  mode = 'won'; run.t = 0; setOp(null); sfx.win(); shout(run.smashed >= WALLS.length ? 'MAX!' : 'LEVEL UP!'); buzz(60);
+  mode = 'won'; run.t = 0; sfx.win(); shout(run.smashed >= WALLS.length ? 'MAX!' : 'LEVEL UP!'); buzz(60);
   const earned = Math.round((10 + save.level * 2 + run.smashed * 6 + run.eaten * 3) * incomeRate() * (1 + styleBonus()));
   const done = save.level, items = COSTUMES.concat(ACCESSORIES).filter(i => i.at).sort((a, b) => a.at - b.at), item = items.find(i => i.at >= done);
   save.coins += earned; save.level++; persist();
   const from = item ? Math.max(0, ...items.filter(i => i.at < item.at).map(i => i.at)) : 0, now = item ? (done - from) / (item.at - from) : 1;
   setTimeout(() => {
     $('resultTitle').innerHTML = 'LEVEL ' + done + '<br><em>COMPLETE!</em>';
-    $('resultText').textContent = 'You made ' + fmt(run.number) + ' and smashed ' + run.smashed + ' wall' + (run.smashed === 1 ? '' : 's') + '!';
+    $('resultText').textContent = 'You made ' + fmt(run.number) + ' and knocked down ' + run.smashed + ' board' + (run.smashed === 1 ? '' : 's') + '!';
     $('earned').classList.remove('hidden'); $('unlock').classList.toggle('hidden', !item);
     if (item) { $('unlockText').textContent = now >= 1 ? '🎁 NEW STYLE: ' + item.name.toUpperCase() + '!' : 'NEXT STYLE: ' + Math.round(now * 100) + '%'; $('unlockFill').style.width = (item.at - from ? (done - 1 - from) / (item.at - from) * 100 : 0) + '%'; requestAnimationFrame(() => requestAnimationFrame(() => $('unlockFill').style.width = now * 100 + '%')); }
     $('next').textContent = 'NEXT LEVEL'; show('result');
@@ -523,32 +570,38 @@ function win() {
 /* ---------- main update ---------- */
 function hitObjects(prev) {
   for (const o of world.objects) {
-    if (o.done || o.type === 'floor' || mode !== 'run') continue;
+    if (o.done || o.fly || o.type === 'floor' || mode !== 'run') continue;
     if (o.type === 'gate') {
-      if (prev < o.d && run.d >= o.d) {
-        const s = run.x < 0 ? o.left : o.right, sign = s[0]; o.done = true; o.fade = 1;
-        burst(run.x, 1.6, -o.d, [OPC[sign], 0xffffff], 18, 6, .2);
-        if (s.length > 1) apply(sign, +s.slice(1), OPC[sign]); else { setOp(sign); sfx.op(); run.squash = 1; }
+      const signAt = x => x < 0 ? o.left : o.right;
+      for (let i = run.chain.length - 1; i >= 0 && run.chain[i].d >= o.d; i--) {
+        const b = run.chain.pop(), s = signAt(b.x); world.group.remove(b.node); o.flash = 1; burst(b.x, 1.4, -b.d, [OPC[s], b.color, 0xffffff], 9, 5, .2); apply(s, b.value, OPC[s]);
       }
+      if (prev < o.d && run.d >= o.d) { o.done = true; o.fade = 1; burst(run.x, 1.6, -o.d, [OPC[signAt(run.x)], 0xffffff], 12, 5, .2); }
+    } else if (o.type === 'sum') { if (run.d >= o.d) { o.done = true; if (run.eq.v !== null) solve('+'); }
     } else if (o.type === 'wall') {
       if (run.d > o.d - 1.1) {
         if (run.number >= o.value) {
-          o.done = true; o.node.visible = false; run.smashed++; sfx.smash(); buzz(20); shake = .35; run.squash = .7;
-          for (const x of [-2, 0, 2]) burst(x, 1.6, -o.d, [o.color, 0xffffff], 8, 9, .4, .8);
+          o.done = true; o.tip = 0; run.smashed++; sfx.smash(); buzz(20); shake = .35; run.squash = .7;
+          burst(o.node.position.x, 1.8, -o.d, [o.color, 0xffffff], 12, 8, .3, .7);
           if (run.smashed === WALLS.length) win();
         } else { run.d = o.d - 1.15; shake = .5; o.wobble = 1; win(); }
       }
     } else {
       const dx = Math.abs(o.x - run.x), dz = Math.abs(o.d - run.d);
-      if (o.type === 'cube' && dz < 1.15 && dx < 1.15) {
-        o.done = true; o.node.visible = false;
-        if (o.op) { setOp(o.op); sfx.op(); run.squash = 1; burst(run.x, 1.4, -o.d, [o.color, 0xffffff], 12, 5, .2); word(o.op, run.x, 3.4, -run.d - 1, '#fff', '#1c5fc4', 3); }
-        else if (o.value < 0) setNumber(run.number + o.value, '−' + -o.value, false);
-        else { const op = run.op || '+'; if (run.op) setOp(null); apply(op, o.value); }
+      if (o.type === 'cube') {
+        if ((dz < 1.15 && dx < 1.15) || run.chain.some(b => Math.abs(b.d - o.d) < 1 && Math.abs(b.x - o.x) < 1.1)) {
+          o.done = true;
+          if (o.eq) { o.node.visible = false; takeEquation(o); }
+          else { pushBlock(o.node, o.value, o.color); burst(o.x, 1.2, -o.d, [o.color, 0xffffff], 7, 4, .16, .5); if (o.value > 0) { combo = comboT > 0 ? combo + 1 : 0; comboT = 1.6; sfx.good(); } else sfx.bad(); buzz(10); }
+        }
       } else if (o.type === 'rival' && o.value !== null && dz < 1.3 && dx < 1.3) {
         if (o.value <= run.number) { o.done = true; o.fly = { vx: (o.x - run.x || .3) * 5, vy: 11, vz: -9 }; run.eaten++; run.squash = 1; setNumber(run.number + o.value, '+' + fmt(o.value), true, 0x35c94a); shake = .2; }
         else { o.done = true; o.cheer = true; lose('rival', o); }
-      } else if (o.type === 'block' && dz < 1.25 && dx < o.half + .5) bump();
+      } else if (o.type === 'block') {
+        if (dz < 1.25 && dx < o.half + .5) bump();
+        const k = run.chain.findIndex(b => Math.abs(b.d - o.d) < 1.05 && Math.abs(b.x - o.x) < o.half + .35);
+        if (k >= 0) { dropChain(k); shake = .3; sfx.bad(); }
+      }
     }
   }
 }
@@ -556,7 +609,10 @@ function updateObjects(dt) {
   for (const o of world.objects) {
     const ahead = o.d - run.d, near = ahead < 92 && ahead > -14;
     if (o.type === 'floor') { o.node.visible = near; continue; }
-    if (o.fly) { const f = o.fly; f.vy -= 26 * dt; o.node.position.x += f.vx * dt; o.node.position.y += f.vy * dt; o.node.position.z += f.vz * dt; o.node.rotation.x -= 10 * dt; o.node.rotation.z += 7 * dt; animate(o.ch, clock, 'panic'); if (o.node.position.y < -9) { o.fly = null; o.node.visible = false; } continue; }
+    if (o.type === 'loose' && !o.fly) continue;
+    if (o.fly) { const f = o.fly; f.vy -= 26 * dt; o.node.position.x += f.vx * dt; o.node.position.y += f.vy * dt; o.node.position.z += f.vz * dt; o.node.rotation.x -= 10 * dt; o.node.rotation.z += 7 * dt; if (o.ch) animate(o.ch, clock, 'panic'); if (o.node.position.y < -9) { o.fly = null; o.node.visible = false; } continue; }
+    if (o.type === 'wall' && o.done) { o.tip = Math.min(1, o.tip + dt * 4); o.node.rotation.x = -1.5 * o.tip * o.tip; o.node.visible = near; continue; }
+    if (o.type === 'gate' && o.flash > 0) { o.flash = Math.max(0, o.flash - dt * 5); o.node.scale.y = 1 + o.flash * .12; }
     if (o.type === 'gate' && o.done) { o.fade -= dt * 3; o.node.visible = o.fade > 0; o.node.scale.set(1, Math.max(.01, o.fade), 1); continue; }
     if (o.done && !o.cheer) continue;
     o.node.visible = near; if (!near) continue;
@@ -579,7 +635,7 @@ function updateCamera(dt, snap) {
   if (mode === 'style') { const a = camera.aspect > 1.2; wantPos.set(0, 3.2, 302.5 + (a ? 4 : 2.5)); wantLook.set(0, a ? -.4 : -.1, 296); }
   else if (mode === 'won' && run.t > .5) { wantPos.set(run.x + Math.sin(run.t * .5) * 2.2, 3.6, z + 8.2); wantLook.set(run.x, .9, z); }
   else if (mode === 'start') { wantPos.set(0, 5.6, z + 9.4); wantLook.set(0, .9, z - 3.5); }
-  else { wantPos.set(run.x * .45, 7.7 * wide, z + 8.6 * wide); wantLook.set(run.x * .5, .4, z - 5.6); }
+  else { wantPos.set(run.x * .45, 9.8 * wide, z + 7.7 * wide); wantLook.set(run.x * .5, 0, z - 4.7); }
   const k = snap ? 1 : 1 - Math.exp(-dt * (mode === 'run' ? 11 : 4));
   camPos.lerp(wantPos, k); camLook.lerp(wantLook, k); camera.position.copy(camPos);
   if (shake > .01 && !calm) { camera.position.x += (Math.random() - .5) * shake * .7; camera.position.y += (Math.random() - .5) * shake * .7; }
@@ -600,7 +656,7 @@ function step(dt) {
     run.tx = clamp(run.tx, -HALF + .75, HALF - .75);
     if (run.back > 0) { run.back -= dt; run.d -= 9 * dt; } else run.d += world.speed * (bonus ? 1.55 : 1) * dt;
     run.x = lerp(run.x, bonus ? 0 : run.tx, 1 - Math.exp(-dt * 16)); run.safe -= dt; state = 'run';
-    if (bonus && !run.party) { run.party = true; shout('SMASH!'); sfx.big(); confetti(0, 1, -run.d - 8, 80); setOp(null); }
+    if (bonus && !run.party) { run.party = true; shout('SMASH!'); sfx.big(); confetti(0, 1, -run.d - 8, 80); }
     const h = world.holes.find(o => run.d > o.from + .5 && run.d < o.to - .3 && run.x * o.s > .35);
     if (h && run.back <= 0) lose('hole'); else hitObjects(prev);
     $('fill').style.width = clamp(run.d / world.finish * 100, 0, 100) + '%';
@@ -620,11 +676,11 @@ function step(dt) {
     p.root.position.set(run.x, run.y, -run.d);
     p.root.rotation.y = mode === 'won' ? lerp(p.root.rotation.y, Math.PI, 1 - Math.exp(-dt * 6)) : clamp((run.x - run.tx) * .45, -.5, .5);
     p.root.rotation.x = mode === 'lost' && run.kind === 'rival' ? Math.min(run.t * 2.6, 1.5) : 0;
-    const q = run.squash; run.squash = Math.max(0, q - dt * 4); const w = Math.sin(q * Math.PI * 2) * q * .22, grow = 1 + Math.min(.3, Math.log10(run.shown) * .05);
+    const q = run.squash; run.squash = Math.max(0, q - dt * 4); const w = Math.sin(q * Math.PI * 2) * q * .22, grow = 1 + Math.min(.15, Math.log10(run.shown) * .03);
     p.root.scale.set(grow * (1 + w + q * .1), grow * (1 - w + q * .1), grow * (1 + w + q * .1));
     p.root.visible = !(mode === 'run' && run.safe > 0 && Math.sin(run.safe * 28) > .4);
   }
-  if (badge) { badge.position.set(run.x, 3.35 + Math.sin(clock * 5) * .12, -run.d + .1); badge.rotation.y = Math.sin(clock * 4) * .3; }
+  if (mode === 'run') updateChain(dt);
   if (run.ring > 0) { run.ring -= dt * 1.7; ring.visible = run.ring > 0; ring.position.set(run.x, .2, -run.d); ring.scale.setScalar(2 + (1 - run.ring) * 9); ring.material.opacity = Math.max(0, run.ring); }
   updateObjects(dt); updateParticles(dt); updateWords(dt, mode === 'run' ? -(run.d - prev) : 0);
   const f = $('flash'); if (+f.style.opacity > 0) f.style.opacity = Math.max(0, f.style.opacity - dt * 1.4);
@@ -678,7 +734,7 @@ function wardrobe() {
     b.onclick = () => { if (!ok) { b.animate([{ transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'none' }], 200); tone(200, .15, 'square', .05); return; } save[tab] = i.id; persist(); dress(); burst(0, 1.8, 296, PARTY, 26, 5); sfx.big(); wardrobe(); };
     grid.append(b);
   }
-  $('styleName').textContent = list.find(i => i.id === save[tab]).name; $('styleBonus').textContent = styleBonus() ? '+' + Math.round(styleBonus() * 100) + '% COINS' : 'Finish levels to unlock more!';
+  $('styleName').textContent = list.find(i => i.id === save[tab]).name; $('styleBonus').textContent = styleBonus() ? '+' + Math.round(styleBonus() * 100) + '% CASH' : 'Finish levels to unlock more!';
 }
 
 /* ---------- loop ---------- */
