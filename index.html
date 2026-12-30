@@ -68,7 +68,7 @@ ctx.fillStyle='#fff8';ctx.beginPath();ctx.arc(W*.78,H*.16,Math.min(W,H)*.075,0,M
 for(let i=0;i<4;i++){let x=((i*197+runTime*8)%(W+180))-80,y=H*(.12+(i%3)*.075);ctx.fillStyle='#fff8';ctx.beginPath();ctx.ellipse(x,y,38,10,0,0,Math.PI*2);ctx.ellipse(x+17,y-7,22,13,0,0,Math.PI*2);ctx.ellipse(x-17,y-5,20,12,0,0,Math.PI*2);ctx.fill()}
 poly([[W*.42,H*.29],[W*.58,H*.29],[W*.99,H],[W*.01,H]],'#fdfefe','#ffffff');
 for(let i=0;i<13;i++){let z=((i/13+distance*.19)%1),p=roadPoint(0,z),w=p.half;let y=p.y,hh=2+z*13;ctx.fillStyle=i%2?'#e9edf0':'#f8f9fa';ctx.fillRect(W/2-w,y,w*2,hh)}
-for(let s of [-1,1]){let a=roadPoint(s,z=0),b=roadPoint(s,1);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x+a.half*s,a.y);ctx.lineTo(b.x+b.half*s,b.y);ctx.stroke()}
+for(let s of [-1,1]){let a=roadPoint(s,0),b=roadPoint(s,1);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x+a.half*s,a.y);ctx.lineTo(b.x+b.half*s,b.y);ctx.stroke()}
 }
 function drawCube(x,y,size,color,label,opts={}){let w=size,h=size*.9,depth=size*.18,rad=size*.16;ctx.save();ctx.translate(x,y);ctx.shadowColor='#174c6b55';ctx.shadowBlur=size*.16;ctx.shadowOffsetY=size*.11;
 let c=opts.color||color;rounded(-w/2,-h/2,w,h,rad,c,'#ffffffaa');ctx.shadowColor='transparent';
@@ -84,9 +84,9 @@ if(skin==='Robot'&&!rival){ctx.fillStyle='#b7eaff';rounded(-w*.32,-h*.24,w*.64,h
 if(skin==='King'&&!rival){poly([[-w*.28,-h*.52],[-w*.2,-h*.78],[0,-h*.61],[w*.2,-h*.78],[w*.28,-h*.52]],'#ffca36','#fff');}
 ctx.restore()}
 function drawObstacle(x,y,size){ctx.save();ctx.translate(x,y);ctx.shadowColor='#174c6b66';ctx.shadowBlur=10;rounded(-size*.65,-size*.38,size*1.3,size*.76,size*.08,'#f84c76','#fff');ctx.shadowColor='transparent';ctx.fillStyle='#fff';ctx.font='1000 '+size*.28+'px system-ui';ctx.textAlign='center';ctx.fillText('!',0,size*.08);ctx.restore()}
-function project(o){let z=clamp(o.z,0,1),p=roadPoint(o.x,z);return{x:p.x,y:p.y,size:mix(13,Math.min(W,H)*.105,z),scale:p.scale}}
+function project(o){let z=clamp(o.z,0,1),p=roadPoint((o.x-1)*.68,z);return{x:p.x,y:p.y,size:mix(13,Math.min(W,H)*.105,z),scale:p.scale}}
 function drawObjects(){objects.sort((a,b)=>a.z-b.z);for(const o of objects){let p=project(o);if(o.kind==='gate')drawGate(p.x,p.y,p.size,o.label,o.good);else if(o.kind==='obstacle')drawObstacle(p.x,p.y,p.size);else if(o.kind==='rival')drawRunner(p.x,p.y,p.size,o.value,o.color,true);else drawCube(p.x,p.y,p.size,o.color,o.label)}}
-function drawPlayer(){let p=roadPoint(laneX*.68,.9),s=Math.min(W,H)*.145;drawRunner(p.x,H*.78,s,number,skin==='Robot'?'#238bd2':skin==='King'?'#a72fe4':skin==='Leopard'?'#bd9854':'#a33ee8');}
+function drawPlayer(){let p=roadPoint((laneX-1)*.68,.9),s=Math.min(W,H)*.145;drawRunner(p.x,H*.78,s,number,skin==='Robot'?'#238bd2':skin==='King'?'#a72fe4':skin==='Leopard'?'#bd9854':'#a33ee8');}
 function addParticle(x,y,color,n=12){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,v=1+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,life:1,color,size:2+Math.random()*4})}}
 function drawParticles(dt){for(let p of particles){p.x+=p.vx*dt*.06;p.y+=p.vy*dt*.06;p.vy+=.12*dt*.06;p.life-=dt*.001;ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;particles=particles.filter(p=>p.life>0)}
 function add(kind,x,label,extra={}){objects.push({kind,x,z:0,label,...extra})}
@@ -121,7 +121,7 @@ p.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{let k=b.dataset.up;if(
 $('shopDone').onclick=()=>{if(mode==='upgrade'){level++;resetRun()}else{$('overlay').innerHTML=menuMarkup();bindMenu()}};
 }
 const menuMarkup=()=>'<div class="panel"><div class="eyebrow">NUMBER RUNNER</div><h1>LEVEL UP<br>NUMBERS</h1><p>Run forward, collect number cubes, choose math gates and dodge obstacles. Beat the finish target to unlock the next level.</p><div class="stats"><div class="stat">START NUMBER<b id="startNum">'+starting+'</b></div><div class="stat">BEST LEVEL<b>'+best+'</b></div></div><button class="primary" id="mainButton">START RUN</button><div class="row"><button class="secondary" id="upgradeButton">UPGRADES</button><button class="secondary" id="soundButton">SOUND: '+(soundOn?'ON':'OFF')+'</button></div></div>';
-function bindMenu(){$('mainButton').onclick=resetRun;$('upgradeButton').onclick=()=>renderShop();$('soundButton').onclick=()=>{soundOn=!soundOn;$('soundButton').textContent='SOUND: '+(soundOn?'ON':'OFF');tone(600)}}
+function bindMenu(){$('mainButton').onclick=()=>{if(mode==='upgrade')renderShop();else resetRun()};$('upgradeButton').onclick=()=>renderShop();$('soundButton').onclick=()=>{soundOn=!soundOn;$('soundButton').textContent='SOUND: '+(soundOn?'ON':'OFF');tone(600)}}
 $('mainButton').onclick=resetRun;$('upgradeButton').onclick=()=>renderShop();$('soundButton').onclick=()=>{soundOn=!soundOn;$('soundButton').textContent='SOUND: '+(soundOn?'ON':'OFF')};
 function move(d){if(!running)return;lane=clamp(lane+d,0,2);tone(400+lane*100)}
 $('left').onclick=()=>move(-1);$('right').onclick=()=>move(1);
