@@ -107,7 +107,7 @@ function resetRun(){number=starting;lane=1;laneX=1;objects=[];particles=[];dista
 function finish(){running=false;mode='upgrade';best=Math.max(best,level+1);localStorage.setItem('lun-best',best);$('best').textContent=best;$('title').innerHTML='LEVEL '+level+'<br>COMPLETE!';$('message').textContent='You reached '+fmt(number)+'. Collect your coins and upgrade your starting number before the next run.';$('mainButton').textContent='NEXT LEVEL';showOverlay();tone(1050)}
 function fail(){running=false;mode='upgrade';$('title').innerHTML='TRY AGAIN';$('message').textContent='You reached '+fmt(number)+'. Upgrade your starting number or try a different route.';$('mainButton').textContent='RETRY';showOverlay()}
 function loop(now){if(!running)return;let dt=Math.min(34,now-last||16);last=now;runTime+=dt/1000;distance+=dt*.00023*(1+level*.025);spawnAt+=dt;laneX=mix(laneX,lane,.18);if(spawnAt>900){spawnRow();spawnAt=0}
-for(let o of objects){o.z+=dt*.00021*(1+level*.018);if(!o.hit&&o.z>.84&&o.z<.96&&Math.abs(o.x-laneX)<.36){o.hit=true;hit(o);o.remove=true}}
+for(let o of objects){o.z+=dt*.00021*(1+level*.018);if(!o.hit&&o.z>.76&&o.z<.85&&Math.abs(o.x-laneX)<.36){o.hit=true;hit(o);o.remove=true}}
 objects=objects.filter(o=>o.z<1.04&&!o.remove);
 if(distance>1.05){if(number>=target())finish();else fail();return}
 if(shake>0)shake*=.84;ctx.save();if(shake>1)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);drawWorld(runTime);drawObjects();drawPlayer();drawParticles(dt);ctx.restore();
