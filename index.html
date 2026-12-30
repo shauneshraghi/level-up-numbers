@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10152d"><title>Level Up Numbers</title>
+<style>
+:root{color-scheme:dark;--ink:#f6f7ff;--muted:#aab1d2;--panel:#1b2344;--cyan:#55e6dc;--pink:#ff6ba8;--gold:#ffd66b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 5%,#29386b 0,#121a38 45%,#0b1025 100%);color:var(--ink);font-family:ui-rounded,system-ui,-apple-system,sans-serif;min-height:100svh;display:flex;justify-content:center;overflow:hidden;touch-action:pan-y}
+main{width:min(100%,520px);padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);display:flex;flex-direction:column;min-height:100svh}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 8px}.brand{font-weight:900;letter-spacing:.04em;font-size:18px}.brand span{color:var(--cyan)}.stats{display:flex;gap:8px}.pill{background:#ffffff12;border:1px solid #ffffff1c;border-radius:13px;padding:7px 11px;font-size:12px;color:var(--muted)}.pill b{color:white;font-size:15px;margin-left:4px}
+h1{font-size:clamp(26px,7vw,36px);margin:12px 0 2px;text-align:center;letter-spacing:-.04em}.sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 12px}
+.arena{position:relative;flex:1;min-height:390px;max-height:660px;border:1px solid #ffffff20;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#263765 0%,#1b2852 52%,#151f43 100%);box-shadow:0 20px 60px #0005;touch-action:none}
+.sky{position:absolute;inset:0;background:radial-gradient(circle at 15% 12%,#ffffff30 0 1px,transparent 2px),radial-gradient(circle at 78% 22%,#ffffff40 0 1px,transparent 2px),radial-gradient(circle at 40% 34%,#ffffff35 0 1px,transparent 2px);background-size:120px 110px,160px 140px,190px 170px}
+.track{position:absolute;inset:0 7%;border-left:1px dashed #ffffff1c;border-right:1px dashed #ffffff1c}
+.lane{position:absolute;left:0;right:0;height:68px;display:flex;align-items:center;justify-content:space-around;gap:10px;padding:0 10px}
+.gate{border:2px solid #ffffff5c;background:linear-gradient(135deg,#55e6dc,#278dbe);color:#09223a;border-radius:15px;min-width:42%;padding:10px 5px;text-align:center;font-weight:950;font-size:19px;box-shadow:0 6px 0 #0b5d78;transform:rotate(-2deg)}
+.gate.bad{background:linear-gradient(135deg,#ff8ab5,#ce4d91);box-shadow:0 6px 0 #87305d;color:#3c102b;transform:rotate(2deg)}
+.player{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);width:78px;height:78px;border-radius:24px;background:linear-gradient(145deg,#fff,#9de9ff);color:#12254a;border:4px solid #ffffffaa;display:grid;place-items:center;font-size:27px;font-weight:1000;box-shadow:0 8px 0 #3879a9,0 12px 28px #0006;z-index:4;transition:left .12s}
+.player small{font-size:10px;display:block;text-align:center;color:#315079;line-height:1}
+.num{font-size:25px}.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:3}.hud span{background:#08122a88;border:1px solid #ffffff20;border-radius:10px;padding:7px 10px;font-size:12px}
+.bottom{display:flex;justify-content:space-between;align-items:center;padding:12px 3px 4px;color:var(--muted);font-size:12px}.controls{display:flex;gap:10px}.move{width:54px;height:48px;border:1px solid #ffffff2c;border-radius:15px;background:#ffffff12;color:white;font-size:22px;font-weight:800}
+.overlay{position:absolute;inset:0;background:#09112bdc;backdrop-filter:blur(8px);display:grid;place-items:center;z-index:8;padding:24px;text-align:center}.modal{max-width:320px}.modal h2{font-size:30px;margin:0 0 8px}.modal p{color:#c2c9e5;line-height:1.5}.primary{border:0;border-radius:15px;background:linear-gradient(100deg,#5ce9dd,#8af3bd);color:#10243c;font-weight:950;font-size:16px;padding:14px 28px;box-shadow:0 5px 0 #258b88}.hidden{display:none!important}.progress{height:5px;border-radius:5px;background:#ffffff20;margin:10px 0 0;overflow:hidden}.progress i{display:block;height:100%;background:var(--cyan);width:0}
+</style></head>
+<body><main>
+<header><div class="brand">LEVEL <span>UP</span> NUMBERS</div><div class="stats"><div class="pill">BEST <b id="best">1</b></div><div class="pill">LEVEL <b id="level">1</b></div></div></header>
+<h1>Grow your number.</h1><p class="sub">Swipe to choose the best gates. Get as big as you can.</p>
+<section class="arena" id="arena" aria-label="Number running game">
+<div class="sky"></div><div class="track"></div><div class="hud"><span id="distance">RUN 0%</span><span id="goal">GOAL: 128</span></div>
+<div id="gates"></div><div class="player" id="player"><div><div class="num" id="number">2</div><small>YOU</small></div></div>
+<div class="progress"><i id="bar"></i></div>
+<div class="overlay" id="overlay"><div class="modal"><h2 id="welcome">Ready?</h2><p id="message">Slide left and right to collect the biggest number. Choose + and × gates, avoid minus gates, and reach the finish.</p><button class="primary" id="start">START RUN</button></div></div>
+</section>
+<div class="bottom"><span>SWIPE OR USE ARROWS</span><div class="controls"><button class="move" id="left" aria-label="Move left">←</button><button class="move" id="right" aria-label="Move right">→</button></div></div>
+</main>
+<script>
+(()=>{const $=id=>document.getElementById(id);let n=2,level=1,progress=0,lane=1,running=false,timer=null,rows=[],best=+(localStorage.getItem('lun-best')||1),audio=null;
+$('best').textContent=best;
+function sound(freq=520){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.type='sine';g.gain.value=.045;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.12);o.stop(audio.currentTime+.13)}catch(e){}}
+function draw(){ $('number').textContent=n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.floor(n/1000)+'K':n; $('player').style.left=(lane===0?'25%':lane===1?'50%':'75%');$('level').textContent=level;$('distance').textContent='RUN '+Math.min(100,Math.floor(progress))+'%';$('bar').style.width=Math.min(100,progress)+'%';}
+function makeRow(y){let vals;let mult=Math.random()>.48;let a=mult?'×2':'+4',b=mult?'×3':'+8',c=mult?'-½':'-6';let opts=[a,b,c].sort(()=>Math.random()-.5);let row=document.createElement('div');row.className='lane';row.style.top=y+'%';row.dataset.y=y;opts.forEach((v,i)=>{let d=document.createElement('div');d.className='gate'+(v[0]==='-'?' bad':'');d.textContent=v;d.dataset.op=v;row.appendChild(d)});$('gates').appendChild(row);rows.push(row)}
+function reset(){n=2;progress=0;lane=1;rows=[];$('gates').innerHTML='';[0,1,2].forEach(i=>makeRow(-10-i*34));draw()}
+function move(d){if(!running)return;lane=Math.max(0,Math.min(2,lane+d));draw();sound(400+lane*100)}
+function apply(v){if(v[0]==='×')n=Math.floor(n*Number(v.slice(1)));else if(v[0]==='+')n+=Number(v.slice(1));else if(v==='-½')n=Math.max(1,Math.floor(n/2));else n=Math.max(1,n-Number(v.slice(1)));n=Math.min(n,9999999);sound(v[0]==='-'?180:760);draw()}
+function end(win){running=false;clearInterval(timer);if(win){level++;best=Math.max(best,level);localStorage.setItem('lun-best',best);$('best').textContent=best;$('welcome').textContent='LEVEL COMPLETE!';$('message').textContent='You reached '+n+'. Next level brings tougher choices and a higher target.'}else{$('welcome').textContent='RUN OVER';$('message').textContent='You finished with '+n+'. Try a different route and build a bigger number.'}$('start').textContent='PLAY AGAIN';$('overlay').classList.remove('hidden')}
+function tick(){progress+=1.25;rows.forEach(r=>{let y=+r.dataset.y+2.4;r.dataset.y=y;r.style.top=y+'%';if(y>72&&!r.dataset.done){r.dataset.done='1';let gates=[...r.children],chosen=gates[lane];if(chosen)apply(chosen.dataset.op)}if(y>115){r.remove()}});rows=rows.filter(r=>r.isConnected);while(rows.length<3)makeRow(-12);if(progress>=100){end(n>=Math.max(32,level*16));return}if(n<=1&&progress>30&&Math.random()<.02){end(false);return}draw()}
+function start(){reset();$('overlay').classList.add('hidden');running=true;timer=setInterval(tick,115)}
+$('start').addEventListener('click',start);$('left').addEventListener('click',()=>move(-1));$('right').addEventListener('click',()=>move(1));let sx=0,sy=0;$('arena').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});$('arena').addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>22&&Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1)},{passive:true});document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});draw();
+})();
+</script></body></html>
