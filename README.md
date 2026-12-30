@@ -1,11 +1,19 @@
 # Level Up Numbers
 
-A mobile-friendly number growth runner. Swipe left and right to choose addition and multiplication gates, avoid subtraction gates, and reach the finish with the largest number possible.
+A mobile-friendly 3D number runner. Drag left and right (or use the arrow keys) to steer.
+
+- Orange blocks add to your number, red blocks take away.
+- An operator block or gate (`+` `−` `×` `÷`) changes what the next number block does.
+- Bump green runners (smaller than you) to absorb them. Red runners are bigger and end the run.
+- Dodge walls, rollers and holes. There is no time limit: a level ends only at the finish line.
+- After the finish, smash as many number walls as you can for coins. Spend coins on upgrades and finish levels to unlock styles.
 
 ## Play locally
 
-Open `index.html` in a modern browser.
+Open `index.html` in a modern browser. There is no build step: `game.js` is the game and `vendor/three.min.js` is three.js r159.
 
 ## Publish
 
-The included GitHub Actions workflow deploys the site to GitHub Pages on pushes to `main`. In the repository, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** if it is not already selected.
+**Netlify:** drag the whole project folder onto the site's Deploys page (not just `index.html`).
+
+**GitHub Pages:** The included GitHub Actions workflow deploys the site to GitHub Pages on pushes to `main`. In the repository, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions** if it is not already selected.
