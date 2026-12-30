@@ -93,7 +93,7 @@ function drawParticles(dt){for(let p of particles){p.x+=p.vx*dt*.06;p.y+=p.vy*dt
 function add(kind,x,label,extra={}){objects.push({kind,x,z:0,label,...extra})}
 function spawnRow(){let levelScale=Math.min(level,12),roll=Math.random();
 if(roll<.45){let vals=[1,2,3,4,5,8,10,12,20,25];let lanes=[0,1,2].sort(()=>Math.random()-.5);for(let i=0;i<2;i++){let v=vals[Math.floor(Math.random()*Math.min(vals.length,5+levelScale))];add('pickup',lanes[i],String(v),{value:v,color:'#ff9b37'})}}
-else if(roll<.78){let left=Math.random()<.5,opA=left?'+':'×',vA=left?5+levelScale*2:2,opB=left?'−':'−',vB=left?3+levelScale:Math.max(1,Math.floor(number*.35));let a=(opA==='×'?'×'+vA:'+'+vA),b='−'+vB;add('gate',0,a,{op:opA,value:vA,good:true});add('gate',2,b,{op:'-',value:vB,good:false})}
+else if(roll<.78){let goodLane=Math.random()<.5?0:2,opA=Math.random()<.48?'×':'+',vA=opA==='×'?(levelScale>=5&&Math.random()<.25?3:2):5+levelScale*2,vB=Math.max(1,Math.floor(number*(.22+Math.random()*.16))),goodLabel=opA==='×'?'×'+vA:'+'+vA,badLabel='−'+vB;add('gate',goodLane,goodLabel,{op:opA,value:vA,good:true});add('gate',goodLane===0?2:0,badLabel,{op:'-',value:vB,good:false})}
 else if(roll<.9){add('obstacle',[0,1,2][Math.floor(Math.random()*3)],'')}
 else{let v=Math.max(1,Math.floor(number*(.55+Math.random()*.65)));add('rival',[0,1,2][Math.floor(Math.random()*3)],'',{value:v,color:['#39c76c','#f24b58','#268fe0'][Math.floor(Math.random()*3)]})}
 }
