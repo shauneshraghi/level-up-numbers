@@ -6,8 +6,13 @@
 <meta name="theme-color" content="#2f9bf0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Level Up">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Level Up Numbers</title>
-<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -21,12 +26,27 @@
 <div id="shout" aria-live="polite"></div>
 
 <section id="start" class="screen">
+  <button class="round" id="openApp" aria-label="For grown-ups">⚙️</button>
   <h1>LEVEL UP<br><em>NUMBERS</em></h1>
   <div id="swipe"><div id="hand">👆</div><span id="swipeText">SWIPE TO START</span></div>
   <div class="cards">
     <button class="card" id="buyStart"><small>START NUMBER</small><b id="startValue">2</b><span id="startCost"></span></button>
     <button class="card pink" id="openStyle"><small>STYLE</small><b>👑</b><span id="styleCount"></span></button>
     <button class="card green" id="buyIncome"><small>MORE CASH</small><b id="incomeValue">x1</b><span id="incomeCost"></span></button>
+  </div>
+</section>
+
+<section id="app" class="screen hidden">
+  <div class="panel">
+    <h2>For grown-ups</h2>
+    <p id="appHow"></p>
+    <button class="answer" id="appInstall">INSTALL</button>
+    <button class="answer" id="appCopy">COPY PROGRESS</button>
+    <textarea id="appCode" rows="2" placeholder="Paste a progress code here" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <button class="answer" id="appLoad">LOAD PROGRESS</button>
+    <button class="back" id="appUndo">UNDO LOAD</button>
+    <p id="appNote" aria-live="polite"></p>
+    <button class="big" id="appDone">DONE</button>
   </div>
 </section>
 
@@ -41,10 +61,11 @@
 </section>
 
 <section id="homework" class="screen hidden">
-  <div id="hwCard">
+  <div id="hwCard" class="panel">
     <h2 id="hwTitle"></h2>
     <p id="hwText"></p>
     <p id="hwAsk"></p>
+    <div id="hwMeter" class="hidden"><i id="hwLevel"></i></div>
     <div id="hwOpts"></div>
     <p id="hwTip" aria-live="polite"></p>
     <div id="hwDots"></div>
@@ -62,9 +83,10 @@
 </section>
 
 <script src="vendor/three.min.js"></script>
-<script src="lessons.js"></script>
-<script src="names.js"></script>
-<script src="homework.js"></script>
-<script src="game.js"></script>
+<script src="question-bank.js?v=2"></script>
+<script src="voice.js?v=2"></script>
+<script src="homework.js?v=2"></script>
+<script src="app.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>

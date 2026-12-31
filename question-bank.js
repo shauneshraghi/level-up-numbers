@@ -1,3 +1,4 @@
+// Built from the question-bank repository by scripts/build.mjs. Edit it there, not here.
 // Dig Through Worlds: learning content (DTWLessons). Words only, no logic. Irregular past-tense verbs, irregular
 // plurals, grammar (pronouns, position words, is/was, not), talk scenarios (pragmatic language), feelings (how others
 // feel, size of the problem, calming down), what happens next, WH questions, order of events, word meanings, math word
@@ -2211,10 +2212,10 @@ var DTWLessons = (function () {
       opts: ['Nova', 'Jon', 'Grog'],
       why: ['', 'Jon brought the map. Nova brought the lamp.', 'Grog brought the snack. Nova brought the lamp.'] },
     { id: 'who-slide', who: -1, grade: 1, skill: 'who',
-      text: 'At the park, Ben pushed the swing. Lily slid down the slide. A dog ran by.',
+      text: 'At the park, Max pushed the swing. Lily slid down the slide. A dog ran by.',
       ask: 'Who slid down the slide?',
-      opts: ['Lily', 'Ben', 'The dog'],
-      why: ['', 'Ben pushed the swing. Lily slid down the slide.', 'The dog ran by. Lily is the one who slid down the slide.'] },
+      opts: ['Lily', 'Max', 'The dog'],
+      why: ['', 'Max pushed the swing. Lily slid down the slide.', 'The dog ran by. Lily is the one who slid down the slide.'] },
     { id: 'who-sticker', who: -1, grade: 1, skill: 'who',
       text: 'Dr. Kim looked in Tom\'s ears. The nurse gave Tom a sticker.',
       ask: 'Who gave Tom a sticker?',
@@ -2445,8 +2446,8 @@ var DTWLessons = (function () {
       opts: ['She needs it to breathe', 'The walk was far', 'The tank was shiny'],
       why: ['', 'The story does not say how far. She needs air to breathe.', 'The story does not talk about shiny. She checked it so she could breathe.'] },
     { id: 'why-paper', who: -1, grade: 2, skill: 'why',
-      text: 'Ben put his glass fish in a box with soft paper. The bus ride would be bumpy.',
-      ask: 'Why did Ben use soft paper?',
+      text: 'Max put his glass fish in a box with soft paper. The bus ride would be bumpy.',
+      ask: 'Why did Max use soft paper?',
       opts: ['So the glass would not break', 'So the box looked pretty', 'So the bus would go fast'],
       why: ['', 'The paper is for keeping the glass safe, not for looks.', 'The ride is bumpy. Soft paper keeps the glass from breaking.'] },
     { id: 'why-quiet', who: 1, grade: 2, skill: 'why',
@@ -2457,7 +2458,7 @@ var DTWLessons = (function () {
     // more first-grade items, so a full game never repeats a question
     { id: 'n-who-mom', who: -1, grade: 1, skill: 'who', text: 'At lunch, Dad cut the apples. Nim poured the milk. Hale set out the cups.', ask: 'Who poured the milk?', opts: ['Nim', 'Dad', 'Hale'], why: ['', 'Dad cut the apples. Nim poured the milk.', 'Hale set out the cups. Nim poured the milk.'] },
     { id: 'n-what-gift', who: 3, grade: 1, skill: 'what', text: 'Wren climbed a tall palm tree. She picked a coconut and dropped it in a basket.', ask: 'What did Wren pick?', opts: ['A coconut', 'A basket', 'A palm tree'], why: ['', 'The basket is where the coconut went. Wren picked a coconut.', 'Wren climbed the tree. She picked a coconut.'] },
-    { id: 'n-what-play', who: -1, grade: 1, skill: 'what', text: 'At recess, Ben kicked a ball. Ana jumped rope. Lee drew with chalk.', ask: 'What did Lee do?', opts: ['Drew with chalk', 'Kicked a ball', 'Jumped rope'], why: ['', 'Ben kicked a ball. Lee drew with chalk.', 'Ana jumped rope. Lee drew with chalk.'] },
+    { id: 'n-what-play', who: -1, grade: 1, skill: 'what', text: 'At recess, Max kicked a ball. Ana jumped rope. Lee drew with chalk.', ask: 'What did Lee do?', opts: ['Drew with chalk', 'Kicked a ball', 'Jumped rope'], why: ['', 'Max kicked a ball. Lee drew with chalk.', 'Ana jumped rope. Lee drew with chalk.'] },
     { id: 'n-where-museum', who: 4, grade: 1, skill: 'where', text: 'Nova put the new bone in the museum. Then she walked to the shop to buy a snack.', ask: 'Where did Nova put the bone?', opts: ['In the museum', 'In the shop', 'In the pit'], why: ['', 'The shop is where she bought a snack. The bone went in the museum.', 'The story does not say the pit. The bone went in the museum.'] },
     { id: 'n-where-sea', who: 2, grade: 1, skill: 'where', text: 'Jon lives in the sea. Today he sat on a rock by the beach and ate a fish pie.', ask: 'Where did Jon sit today?', opts: ['On a rock by the beach', 'At the bottom of the sea', 'In a tall tree'], why: ['', 'Jon lives in the sea, but today he sat on a rock.', 'The story does not say a tree. He sat on a rock by the beach.'] },
     { id: 'n-when-night', who: -1, grade: 1, skill: 'when', text: 'Nim eats breakfast in the morning. He goes to school after that. He reads a book at bedtime.', ask: 'When does Nim read a book?', opts: ['At bedtime', 'In the morning', 'At school'], why: ['', 'In the morning Nim eats breakfast. He reads at bedtime.', 'Nim goes to school after breakfast. He reads at bedtime.'] },
@@ -3891,4 +3892,340 @@ var DTWLessons = (function () {
   skillNames.feel = skillNames.feel || 'Feelings'; skillNames.wh = skillNames.wh || 'Who, what, where, when, why'; skillNames.seq = skillNames.seq || 'Order of events'; skillNames.vocab = skillNames.vocab || 'Word meanings';
 
   return { verbs: verbs, plurals: plurals, grammar: grammar, talk: talk, feel: feel, read: read, wh: wh, seq: seq, vocab: vocab, mathWords: mathWords, stories: stories, skillNames: skillNames };
+})();
+
+// More questions and stories, added to the lists in lessons.js by subject. Same shape as there: opts[0] is the best
+// answer, why says kindly what to look at again, and the cast (Nim, Baron, Hale, Jon, Wren, Nova, Grog) is renamed by
+// games that want everyday names. In talk questions "you" is the player. Everyday settings only.
+// Row: [id, who, text, ask, best, other, why other, other, why other, tip?]
+var QB_MORE = (function () {
+  'use strict';
+  function rows(skill, list) {
+    return list.map(function (r) {
+      var o = { id: 'qb-' + skill + '-' + r[0], who: r[1], grade: 1, skill: skill, text: r[2], ask: r[3], opts: [r[4], r[5], r[7]], why: ['', r[6], r[8]] };
+      if (r[9]) o.tip = r[9];
+      return o;
+    });
+  }
+
+  // ---- wh: why, answered in a whole "because" sentence
+  var because = rows('because', [
+    ['puddle', 1, 'Hale stepped in a deep puddle. Now she is taking off her socks.', 'Why is Hale taking off her socks?', 'Because her socks got wet.', 'Because she stepped.', 'That does not tell the reason yet. What did the puddle do to her socks?', 'Because socks are blue.', 'The color of socks is not a reason to take them off.'],
+    ['line', 0, 'Baron tied his shoe while the others lined up. Now he is at the end of the line.', 'Why is Baron at the end?', 'Because he stopped to tie his shoe.', 'Because the line is long.', 'A long line does not tell why Baron is last. What was he doing?', 'Because he has two shoes.', 'Everyone has two shoes. What did Baron stop to do?'],
+    ['dog', 3, 'Wren came home. Her dog ran to the door and wagged its tail.', 'Why did the dog wag its tail?', 'Because it was happy to see Wren.', 'Because the door is brown.', 'The color of the door does not make a dog wag. Who came home?', 'Because dogs have tails.', 'Having a tail does not tell why it wagged just then.'],
+    ['plant', 4, 'Nova forgot to water her plant for two weeks. The leaves are brown and dry.', 'Why are the leaves brown?', 'Because the plant had no water.', 'Because leaves grow on plants.', 'That is true, but it does not tell why these leaves turned brown.', 'Because Nova likes green.', 'What Nova likes does not change the leaves. What did the plant need?'],
+    ['whisper', 5, 'The baby is asleep. Grog is whispering.', 'Why is Grog whispering?', 'Because he does not want to wake the baby.', 'Because the baby is small.', 'Small does not tell why to be quiet. What is the baby doing?', 'Because he is hungry.', 'The story does not say Grog is hungry. What could a loud voice do?'],
+    ['towel', 2, 'Jon got out of the pool. He grabbed a towel.', 'Why did Jon get a towel?', 'Because he was wet.', 'Because the pool is big.', 'A big pool does not make you need a towel. How does Jon feel after a swim?', 'Because towels are soft.', 'Soft is nice, but why does he need it right now?'],
+    ['light', 0, 'Baron walked into a dark room. He turned on the light.', 'Why did Baron turn on the light?', 'Because it was too dark to see.', 'Because the light was on.', 'The light was off before. What was the room like?', 'Because it was a room.', 'Being a room is not a reason. What was hard to do in there?'],
+    ['late', 1, 'Hale woke up late. She ate her toast on the way to the car.', 'Why did Hale eat on the way?', 'Because she was in a hurry.', 'Because toast is bread.', 'That tells what toast is. Look at when Hale woke up.', 'Because the car was red.', 'The story does not talk about the color. What happened when she woke up?'],
+    ['mitten', 4, 'It is snowing. Nova has one mitten on, and one hand in her pocket.', 'Why is one hand in her pocket?', 'Because she has only one mitten and her hand is cold.', 'Because pockets are for coins.', 'Coins are not in the story. What is she missing?', 'Because she has two hands.', 'She does, but why is only one in a pocket?'],
+    ['crowd', 3, 'Everyone in class made a card for the teacher. It says "Get well soon."', 'Why did they make the card?', 'Because their teacher is sick.', 'Because it is the last day of school.', 'Read the words on the card again. When do we say "Get well"?', 'Because cards are paper.', 'That tells what cards are made of. Who needs to get well?'],
+    ['share', 5, 'Grog brought two snacks. His friend forgot his snack. Grog gave him one.', 'Why did Grog give a snack away?', 'Because his friend had no snack.', 'Because Grog had no snacks.', 'Grog had two. Who had none?', 'Because snacks are small.', 'The size is not the reason. What did his friend forget?'],
+    ['slow', 2, 'The floor has just been mopped. Jon walks across it very slowly.', 'Why is Jon walking slowly?', 'Because the wet floor is slippery.', 'Because the floor is flat.', 'Most floors are flat. What is different after mopping?', 'Because he is asleep.', 'Jon is walking, so he is awake. What does a wet floor do?']
+  ]);
+
+  // ---- wh: how do you know? Point to the clue.
+  var clue = rows('clue', [
+    ['rain', 0, 'Baron came in. His hair was dripping, and his umbrella was dripping too.', 'It was raining outside. How do you know?', 'His umbrella was dripping.', 'He came in.', 'People come in on sunny days too. Look for something wet.', 'He has hair.', 'He always has hair. What was different about it?'],
+    ['bday', 1, 'Hale blew out six candles. Everyone sang to her.', 'It is Hale\'s birthday. How do you know?', 'She blew out candles and people sang.', 'She was in a room.', 'A room does not tell us it is a birthday. What did Hale blow out?', 'She likes music.', 'Someone can like music any day. What did everyone do for her?'],
+    ['tired', 4, 'Nova put her head on her desk. Her eyes kept closing.', 'Nova is sleepy. How do you know?', 'Her eyes kept closing.', 'She has a desk.', 'Everyone in class has a desk. Look at her eyes.', 'She is at school.', 'Being at school does not mean sleepy. What were her eyes doing?'],
+    ['school', 3, 'Wren put a lunch box and two books in her backpack. Then she waited for the bus.', 'Wren is going to school. How do you know?', 'She packed books and waited for the bus.', 'She has a name.', 'Everyone has a name. What did she pack?', 'She was hungry.', 'The story does not say that. Look at what she put in her bag.'],
+    ['left', 5, 'The cookie plate is empty. Grog has crumbs on his shirt.', 'Grog ate a cookie. How do you know?', 'He has crumbs on his shirt.', 'The plate is round.', 'The shape does not tell us who ate. What is on his shirt?', 'He has a shirt.', 'Look at what is on the shirt.'],
+    ['cold', 2, 'Jon can see his breath. He zips his coat up to his chin.', 'It is cold outside. How do you know?', 'He can see his breath and he zips his coat.', 'He has a chin.', 'That does not tell about the weather. What can Jon see?', 'He is standing up.', 'People stand up in hot weather too. What did he do with his coat?'],
+    ['proud', 0, 'Baron finished his puzzle. He smiled and called, "Look what I did!"', 'Baron feels proud. How do you know?', 'He smiled and wanted people to look.', 'The puzzle had pieces.', 'All puzzles have pieces. What did Baron say?', 'He was sitting down.', 'Sitting does not tell a feeling. What did his face do?'],
+    ['bored', 1, 'Hale looks at the clock again and again. She sighs.', 'Hale wants to be done. How do you know?', 'She keeps looking at the clock.', 'The clock is on the wall.', 'That tells where the clock is. What does Hale keep doing?', 'She can tell time.', 'Knowing how to tell time is a skill. Why look again and again?']
+  ]);
+
+  // ---- vocab: how two words go together
+  var together = rows('together', [
+    ['sock-shoe', -1, 'sock and shoe', 'How do these two go together?', 'You wear both on your feet.', 'You can eat both.', 'Think about where a sock goes.', 'Both are animals.', 'Animals are alive. Where do you put a sock and a shoe?'],
+    ['pencil-crayon', -1, 'pencil and crayon', 'How do these two go together?', 'You can write or draw with both.', 'You sleep on both.', 'Think about what your hand does with a pencil.', 'Both are very loud.', 'They are quiet. What do you use them for?'],
+    ['key-lock', -1, 'key and lock', 'How do these two go together?', 'A key opens a lock.', 'A key eats a lock.', 'Keys do not eat. What do you do with a key at a door?', 'Both are kinds of food.', 'You cannot eat them. What does the key do?'],
+    ['bird-plane', -1, 'bird and plane', 'How are these two the same?', 'Both can fly.', 'Both lay eggs.', 'A bird lays eggs, but a plane does not. What can both do?', 'Both have feathers.', 'Only the bird has feathers. What can both do in the sky?'],
+    ['milk-water', -1, 'milk and water', 'How are these two the same?', 'You can drink both.', 'Both are white.', 'Milk is white, but water is clear. What can you do with both?', 'Both come from a cow.', 'Only milk comes from a cow. What can you do with both?'],
+    ['spoon-soup', -1, 'spoon and soup', 'How do these two go together?', 'You eat soup with a spoon.', 'You wear them outside.', 'We do not wear soup. When do you use a spoon?', 'Both are animals.', 'Animals are alive. What do you do with a spoon?'],
+    ['rain-umbrella', -1, 'rain and umbrella', 'How do these two go together?', 'An umbrella keeps the rain off you.', 'An umbrella makes it rain.', 'Rain comes from clouds. What does the umbrella do for you?', 'Both grow in a garden.', 'Rain falls and an umbrella is a thing we hold. Why hold it?'],
+    ['teacher-doctor', -1, 'teacher and doctor', 'How are these two the same?', 'Both are people who help.', 'Both work on a farm.', 'A farmer works on a farm. What do a teacher and a doctor do for people?', 'Both give shots.', 'Only the doctor gives shots. What do both do?'],
+    ['car-bike', -1, 'car and bike', 'How are these two the same?', 'Both have wheels and take you places.', 'Both need gas.', 'A car may need gas, but you pedal a bike. What do both have?', 'Both have four wheels.', 'A bike has two. What can both do?'],
+    ['dog-cat', -1, 'dog and cat', 'How are these two the same?', 'Both are animals people keep as pets.', 'Both say meow.', 'Only the cat says meow. Where do both often live?', 'Both have wings.', 'They have legs and fur. What are they both?'],
+    ['bed-pillow', -1, 'bed and pillow', 'How do these two go together?', 'You use both when you sleep.', 'You use both to cook.', 'We cook with pots and pans. When is your head on a pillow?', 'Both can swim.', 'They cannot move by themselves. When do you use them?'],
+    ['ice-snow', -1, 'ice and snow', 'How are these two the same?', 'Both are cold.', 'Both are hot.', 'Think about how ice feels in your hand.', 'Both are toys.', 'We play in snow, but it is not a toy. How do both feel?'],
+    ['happy-smile', -1, 'happy and smile', 'How do these two go together?', 'People often smile when they feel happy.', 'Happy is a color.', 'Happy is a feeling. What might your face do?', 'A smile is a kind of shoe.', 'A smile is on your face. When do you smile?'],
+    ['seed-flower', -1, 'seed and flower', 'How do these two go together?', 'A seed can grow into a flower.', 'A flower drives a seed.', 'Flowers cannot drive. What happens when you water a seed?', 'Both are furniture.', 'Chairs are furniture. What does a seed do in soil?']
+  ]);
+
+  // ---- read: the big idea, not one small part
+  var big = rows('bigidea', [
+    ['zoo', 1, 'Hale went to the zoo. She saw lions and fed a goat. She rode a little train. She talked about it all night.', 'What is this story mostly about?', 'Hale had a fun day at the zoo.', 'Hale fed a goat.', 'That is one small part. What are all the parts about?', 'Trains are fast.', 'The train is one small part. Where was Hale all day?'],
+    ['cake', 0, 'Baron wanted to make a birthday cake for Mom. He got out eggs and flour. He mixed them and baked them. Then he put candles on top.', 'What is this story mostly about?', 'Baron made a birthday cake for Mom.', 'Baron got out eggs.', 'That is only the first step. What was he making?', 'Candles are hot.', 'Candles are one small part. What did he do with all the steps?'],
+    ['lost', 4, 'Nova could not find her cat. She looked under the bed and in the yard. At last the cat was in a box, asleep.', 'What is this story mostly about?', 'Nova looked for her cat and found it.', 'Boxes are good for sleeping.', 'The box is only at the end. What was Nova doing the whole time?', 'Nova has a yard.', 'The yard is one place she looked. What was she looking for?'],
+    ['help', 5, 'Leaves covered the yard. Grog raked, Wren held the bag, and Jon carried it away. Soon the yard was clean.', 'What is this story mostly about?', 'Friends worked together to clean the yard.', 'Wren held a bag.', 'That is what one friend did. What did they all do?', 'Leaves fall from trees.', 'That is true, but the story is about what the friends did.'],
+    ['bike', 2, 'Jon fell off his bike. He got back on. He fell again. He kept trying. At last he rode all the way down the path.', 'What is this story mostly about?', 'Jon kept trying and learned to ride.', 'Jon fell off his bike.', 'He did fall, but then what? Think about the whole story.', 'Paths are long.', 'The path is one small part. What did Jon learn to do?'],
+    ['moving', 3, 'Boxes filled every room. Wren said goodbye to her street. A big truck took the beds. That night she slept in a new house.', 'What is this story mostly about?', 'Wren moved to a new house.', 'Trucks are big.', 'The truck is one small part. Why were there boxes and a truck?', 'Wren has a bed.', 'The bed is one small part. Where did she sleep that night?']
+  ]);
+
+  // ---- seq: the parts of a story, and telling one so that others can follow
+  var story = rows('storyparts', [
+    ['problem-kite', 1, 'Hale flew her kite. The kite got stuck in a tree. Dad climbed up and took it down. Hale hugged Dad.', 'What was the problem in the story?', 'The kite got stuck in a tree.', 'Hale hugged Dad.', 'That is the happy ending. What went wrong before it?', 'Dad got the kite down.', 'That is how it was fixed. What needed fixing?', 'The problem is the part where something goes wrong.'],
+    ['fix-zipper', 0, 'Baron\'s zipper was stuck. He pulled and pulled. He asked Mom for help, and she wiggled it. It zipped!', 'How did Baron fix the problem?', 'He asked Mom for help.', 'His zipper was stuck.', 'That is the problem. What did Baron do about it?', 'He went out to play.', 'The story does not say that. Who helped him?'],
+    ['feel-tower', 5, 'Grog built a tall tower. The cat bumped it, and it fell. Grog\'s eyes filled with tears. Then he built it again.', 'How did Grog feel when the tower fell?', 'Sad', 'Silly', 'Look at his eyes in the story. What filled them?', 'Hungry', 'The story does not talk about food. What did his eyes do?'],
+    ['end-lunch', 4, 'Nova forgot her lunch. Her friend saw that she had no food.', 'Which ending fits this story?', 'Her friend shared a sandwich, and Nova said thank you.', 'Nova put on her pajamas.', 'It is lunch time, not bed time. How could the lunch problem get fixed?', 'It was Tuesday.', 'That tells the day, but the problem is still there. What could her friend do?', 'A good ending tells how the problem turned out.'],
+    ['begin-park', 3, 'Wren wants to tell her class about her weekend.', 'Which is the best way to begin?', 'On Saturday, I went to the park with my dad.', 'And then it fell in!', 'Her class will wonder what fell, and where. Start with when, where and who.', 'It was so funny.', 'Her class does not know what "it" is yet. Tell them when, where and who first.', 'Start with when, where and who.'],
+    ['begin-beach', 2, 'Jon says, "She dropped it and we all laughed." His friend looks puzzled.', 'What did Jon forget to tell first?', 'Who she is, and where they were.', 'That it was funny.', 'He did say they laughed. What does his friend still not know?', 'What color his shirt is.', 'The shirt does not help the story. Who is "she"?', 'Tell who, where and when before what happened.'],
+    ['link-bus', 0, 'Baron spilled milk on his shirt. ___ he missed the bus.', 'Which words join the two parts and tell why?', 'He had to change his shirt, so', 'The milk was white, so', 'White milk does not make you miss a bus. What did he have to do?', 'He likes the bus, so', 'Liking the bus does not make you miss it. What took extra time?'],
+    ['link-sad', 1, 'Hale lost her bear. Then she found it under the couch.', 'Which one tells the whole story the best?', 'Hale was sad because she lost her bear, but then she found it.', 'Bear. Couch.', 'Those are only two words. Tell who, what happened, and the ending.', 'Hale has a couch.', 'That is one small part. What did Hale lose and find?'],
+    ['middle-soup', 4, 'First, Nova made soup. ______ Last, she ate it from a mug.', 'Which part fits in the middle?', 'All the bowls were dirty, so she looked for a mug.', 'She washed the mug after she ate.', 'That would come after the end. What happened before she ate?', 'She woke up in the morning.', 'That would come before the start. Why did she use a mug?'],
+    ['want-wren', 3, 'Wren saved her coins for weeks. She counted them every night. At last she bought a red scooter.', 'What did Wren want in this story?', 'A red scooter', 'To count', 'Counting helped her know when she had enough. Enough for what?', 'To go to sleep', 'She counted at night, but what did she buy?'],
+    ['feelend-ring', 5, 'Grog was scared to sing. He took a deep breath and sang. Everyone clapped.', 'How did Grog\'s feeling change?', 'First he was scared, then he was proud.', 'First he was proud, then he was scared.', 'Look at the start. How did he feel before he sang?', 'He felt the same the whole time.', 'Everyone clapped at the end. How might that feel?'],
+    ['tell-side', 0, 'Baron bumped into a friend. The teacher asks, "What happened?" Baron tripped on a bag first.', 'Which one tells the teacher the most?', 'I tripped on a bag, and then I bumped into him.', 'Nothing.', 'Something did happen. Telling it helps the teacher understand.', 'It was a bag.', 'The teacher needs more. What did the bag do, and then what?', 'Tell what happened first, and then what happened next.']
+  ]);
+
+  // ---- talk: keep a conversation going with a question or a comment that fits
+  var follow = rows('followup', [
+    ['trip', 4, 'Nova says, "I went to the beach yesterday!"', 'What could Nim say to keep the talk going?', 'Fun! Did you go in the water?', 'I like trucks.', 'That starts a new topic. Nova wants to talk about the beach.', '(Walk away.)', 'Nova might think you do not want to talk.', 'Say something about what they said, or ask about it.'],
+    ['puppy', 1, 'Hale says, "We got a puppy!"', 'What could Nim say to keep the talk going?', 'Wow! What is its name?', 'Okay.', '"Okay" can end the talk. A question shows you want to hear more.', 'My shoes are new.', 'That is about shoes. Hale is excited about her puppy.'],
+    ['cream', 0, 'Baron says, "My favorite ice cream is chocolate."', 'What could Nim say next?', 'I like chocolate too. Do you like sprinkles?', 'It is Monday.', 'That is about the day. Baron is talking about ice cream.', 'Chocolate, chocolate, chocolate, chocolate!', 'That might be funny once, but Baron would like an answer.'],
+    ['sick', 3, 'Wren says, "I was sick yesterday."', 'What could Nim say next?', 'Oh no. Do you feel better now?', 'I had pizza yesterday.', 'Wren told you she was sick. She might like you to ask about it.', 'Ha ha!', 'Being sick does not feel good. A kind question fits better.'],
+    ['askback', 2, 'Jon asks, "What did you do at recess?" You say, "I played tag."', 'What could Nim say next to keep talking?', 'What did you do, Jon?', 'The end.', 'That stops the talk. Jon might like a turn to tell you.', '(Walk away.)', 'Jon might think you are done with him. You can ask him the same thing.', 'After you answer, you can ask the same question back.'],
+    ['lunch', 5, 'At lunch, Grog shows you his green grapes and says, "These are sour!"', 'What could Nim say next?', 'Really? Are the green ones always sour?', 'I am six.', 'That is about you. Grog is talking about his grapes.', '(Take a grape.)', 'The grapes are his. You could ask for one, or ask about them.'],
+    ['movie', 4, 'Nova says, "I saw a funny movie." You have not seen it.', 'What could Nim say next?', 'What was the funny part?', 'I did not see it. Bye.', 'You can still talk about a movie you have not seen. Ask Nova about it.', 'Movies are long.', 'That does not help Nova tell you more. What could you ask?'],
+    ['change', 1, 'You and Hale are talking about swimming. You want to talk about trains now.', 'What could Nim say?', 'Can I tell you something about trains now?', 'Trains go 200 miles an hour!', 'Hale is still thinking about swimming. A few words first help her follow you.', '(Make train sounds.)', 'Hale might be confused. Words tell her you have a new topic.', 'Tell people when you change the topic.']
+  ]);
+
+  // ---- talk: start a chat, or join a game
+  var start = rows('start', [
+    ['recess', 0, 'It is recess. Baron is standing by the swings by himself.', 'What could Nim say to start?', 'Hi, Baron! Do you want to play tag?', '(Stand far away and wait.)', 'Baron cannot tell that you want to play. Words help him know.', '(Pull his sleeve and run.)', 'Pulling can surprise him. Say his name and ask.', 'Say hi, say the name, then ask.'],
+    ['draw', 3, 'Wren sits next to you. She is drawing a horse.', 'What could Nim say to start a chat?', 'I like your horse. Do you ride horses?', 'I am hungry.', 'That is about you. You could start with something Wren is doing.', '(Draw on her paper.)', 'It is her picture. You could say something about it.', 'You can start with something you see.'],
+    ['ball', 2, 'Some kids are playing kickball. Jon is on the team.', 'What could Nim do to join in?', 'Wait for a pause and ask, "Can I be on a team?"', 'Run in and grab the ball.', 'That stops the game. The kids might feel upset.', 'Tell them they are playing it the wrong way.', 'They are having fun with their rules. Asking to join feels friendlier.'],
+    ['busy', 4, 'You want to talk to Nova, but she is talking to someone else.', 'What could Nim do?', 'Wait until she stops, then say her name.', 'Talk louder than they do.', 'It is hard to hear two people at once. Wait for a quiet moment.', 'Tap her again and again.', 'Lots of taps can bother her. One quiet wait works better.'],
+    ['monday', 5, 'It is Monday morning. You see your friend Grog in the hall.', 'What could Nim say to start a chat?', 'Hi, Grog! What did you do this weekend?', 'You are in the hall.', 'Grog knows where he is. What could you ask him about?', '(Walk by and say nothing.)', 'Grog might like a hello. Then you could ask about his weekend.']
+  ]);
+
+  // ---- talk: when work feels hard or long
+  var work = rows('hardwork', [
+    ['stuck', -1, 'You are doing a math page. One problem is too hard, and you feel stuck.', 'What could Nim say?', 'I am stuck on this one. Can you help me?', '(Hide the page under the desk.)', 'Then nobody knows you need help. Words bring help faster.', 'I am never doing math again!', 'It sounds like the page feels hard. Tell your teacher which part.', 'Tell which part is hard. Then someone can help.'],
+    ['begin', -1, 'The teacher says, "Write three sentences." It looks like a lot.', 'What is a good way to begin?', 'Write just the first sentence.', 'Wait until it is time to go home.', 'The page will still be empty. One small step makes it shorter.', 'Think about all three at once and worry.', 'All three at once can feel too big. What is one small part?', 'Make a big job small. Do one part first.'],
+    ['words', -1, 'The teacher asks you to write a story. You have an idea, but you cannot find the words.', 'What could Nim say?', 'I have an idea. Can I tell you first, then write it?', '(Say nothing.)', 'Your teacher cannot see your idea. Telling it out loud can help.', 'I have no ideas.', 'You do have one! You can ask for help with the words.'],
+    ['break', -1, 'You have worked for a long time. Your body feels wiggly and it is hard to think.', 'What could Nim say?', 'May I take a short break, please?', '(Leave the room.)', 'Your teacher would not know where you are. Ask first.', '(Drop the pencil on the floor again and again.)', 'That does not tell anyone what you need. Words do.'],
+    ['later', -1, 'You are drawing, and it is time for reading. You are not done.', 'What could Nim say?', 'Can I finish my drawing after reading?', 'No! I am drawing!', 'Your teacher may feel you are not listening. Asking for later can work.', '(Keep drawing and say nothing.)', 'Your teacher might think you did not hear. Tell her what you want.'],
+    ['again', -1, 'The teacher gives three directions. You remember the first one.', 'What could Nim do?', 'Do the first one, then ask what comes next.', 'Do nothing.', 'You know the first one. Starting is a good step.', 'Say the directions were bad.', 'Lots of people forget long directions. You can ask to hear them again.'],
+    ['boring', -1, 'The work is very easy, and you feel bored.', 'What could Nim say?', 'I am done. Is there a harder one I can try?', 'This is for babies!', 'That can hurt feelings. You can ask for something harder.', '(Make funny noises.)', 'The others are still working. Your teacher can help if you tell her.']
+  ]);
+
+  // ---- talk: Plan A, Plan B
+  var planb = rows('planb', [
+    ['rain', 1, 'Plan A was to go to the park. Now it is raining hard.', 'What is a good Plan B?', 'Build a fort inside.', 'Sit by the door until the rain stops.', 'The rain could last all day. What fun thing can you do inside?', 'Be cross all day.', 'It is okay to feel let down. A new plan can help you feel better.', 'Plan A did not work. What is Plan B?'],
+    ['red', 0, 'You want the red marker. Baron is using it.', 'What is a good Plan B?', 'Use the orange one until the red one is free.', 'Take it out of his hand.', 'Baron is still using it. What could you use for now?', 'Stop drawing for good.', 'Then you miss the fun. Is there another color you could use first?'],
+    ['game', 3, 'You want to play tag. Wren wants to play hide and seek.', 'What is a plan that works for both?', 'Play one first, then the other.', 'Play tag by yourself.', 'Tag needs two. How could you both get a turn?', 'Say Wren has bad ideas.', 'That could hurt her feelings. How could you do both?'],
+    ['rule', 2, 'Jon plays a card game with a rule you do not know.', 'What could Nim say?', 'I play it another way. Can you show me your way?', 'You are playing it wrong!', 'There can be more than one way to play. Ask Jon to show you.', '(Mix up all the cards.)', 'That ends the game. Words can help you both.'],
+    ['sub', 4, 'Your class always has music first. Today the teacher says art is first.', 'What could Nim say?', 'It is different today, and that is okay. Music will come later.', 'The whole day is ruined.', 'One thing changed. The rest of the day can still be good.', 'I will not go to art.', 'Then you miss art. What could you say to feel calm?'],
+    ['done', 5, 'You and Grog are making a poster. Grog glues a star in a spot you did not choose.', 'What could Nim say?', 'I had a different idea, but that looks good too.', 'You did it wrong. Take it off!', 'Grog made a choice too. It is a poster for two.', '(Rip off the star.)', 'Grog might feel hurt. A team can have more than one good idea.']
+  ]);
+
+  // ---- talk: solve a problem with words; stop, space and hands
+  var solve = rows('solve', [
+    ['cut', 0, 'You are in line. Baron steps in front of you.', 'What could Nim say?', 'I was here first. Please go behind me.', '(Push him.)', 'Pushing can hurt, and Baron may not know why. Words tell him.', '(Cry and say nothing.)', 'It is okay to feel upset. Baron needs words to know what is wrong.', 'Use words to say what you want.'],
+    ['stop', 1, 'You are playing chase. Hale says, "Stop!"', 'What could Nim do?', 'Stop right away.', 'Chase her one more time.', 'Hale said stop. When you stop, she feels safe with you.', 'Laugh and keep going.', 'You may still think it is fun, but Hale is done.', 'Stop means stop, even in a game.'],
+    ['getlook', 3, 'You want Wren to look at you. She is facing the other way.', 'What could Nim do?', 'Say, "Wren, look at this!"', 'Grab her arm.', 'A grab can surprise or hurt her. What words could you use?', 'Throw something near her.', 'That could hit her. Her name works better.'],
+    ['line', 2, 'You are standing in line behind Jon.', 'Where do hands go in line?', 'By your sides or in your pockets.', 'On Jon\'s back.', 'Jon might not like that. Keep a little space.', 'In Jon\'s hair.', 'That could bother Jon. Hands can rest by your sides.'],
+    ['both', 4, 'You and Nova both want the last swing.', 'What could fix the problem?', 'Take turns. Count to twenty and switch.', 'Hold on tight and yell.', 'Then nobody has fun. How could you both get a turn?', 'Tell Nova she cannot play here.', 'The swings are for everyone. How could you both get a turn?'],
+    ['silly', 0, 'You are at the library with Baron. He starts to hum a funny song. You want to sing it too.', 'What could Nim do?', 'Whisper, "Let us sing it outside later!"', 'Sing it as loud as you can.', 'Singing is fun, but people are reading. When is a good time?', 'Shout, "Baron is being bad!"', 'That is loud too, and it could hurt his feelings.'],
+    ['tease', 5, 'A kid keeps taking Grog\'s hat. Grog says stop, but the kid does it again.', 'What could Grog do next?', 'Walk away and tell a grown-up.', 'Take the kid\'s shoes.', 'Then there are two problems. Who could help Grog?', 'Never wear a hat again.', 'It is Grog\'s hat, and he can wear it. A grown-up can help.'],
+    ['shy', -1, 'Your toy boat broke. Grandpa asks what happened, but the words are hard to find.', 'What could Nim say?', 'I need a minute. Then I can tell you.', 'Nothing happened.', 'Something did happen. It is okay to need time to find the words.', '(Run away.)', 'Grandpa wants to help. You can ask for more time, or draw it.', 'You can ask for time to think.']
+  ]);
+
+  // ---- verbs: families that change the same way (one blank, choice shape)
+  function family(id, a, a2, b, b2, wrong, other, tip) {
+    return { id: 'qb-family-' + id, who: -1, grade: 1, skill: 'family', text: 'Today I ' + a + '. Yesterday I ' + a2 + '. Today I ' + b + '. Yesterday I ___.', ask: 'Which word changes the same way?', opts: [b2, wrong, other],
+      why: ['', 'Listen to how ' + a + ' changed to ' + a2 + '. It did not get -ed.', 'That word does not fit after "Yesterday I" here. Listen to ' + a + ' and ' + a2 + ' again.'], tip: tip };
+  }
+  var families = [
+    family('drink', 'sing', 'sang', 'drink', 'drank', 'drinked', 'drinks', 'sing, sang. drink, drank. The i turns into a.'),
+    family('sing', 'swim', 'swam', 'sing', 'sang', 'singed', 'sings', 'swim, swam. sing, sang. The i turns into a.'),
+    family('throw', 'blow', 'blew', 'throw', 'threw', 'throwed', 'throws', 'blow, blew. throw, threw. They end the same way.'),
+    family('grow', 'throw', 'threw', 'grow', 'grew', 'growed', 'grows', 'throw, threw. grow, grew. They end the same way.'),
+    family('write', 'ride', 'rode', 'write', 'wrote', 'writed', 'writes', 'ride, rode. write, wrote. The i turns into o.'),
+    family('drive', 'write', 'wrote', 'drive', 'drove', 'drived', 'drives', 'write, wrote. drive, drove. The i turns into o.'),
+    family('sleep', 'keep', 'kept', 'sleep', 'slept', 'sleeped', 'sleeps', 'keep, kept. sleep, slept. They end the same way.'),
+    family('sweep', 'sleep', 'slept', 'sweep', 'swept', 'sweeped', 'sweeps', 'sleep, slept. sweep, swept. They end the same way.'),
+    family('think', 'buy', 'bought', 'think', 'thought', 'thinked', 'thinks', 'buy, bought. think, thought. They end the same way.'),
+    family('teach', 'catch', 'caught', 'teach', 'taught', 'teached', 'teaches', 'catch, caught. teach, taught. They end the same way.'),
+    family('send', 'spend', 'spent', 'send', 'sent', 'sended', 'sends', 'spend, spent. send, sent. The d turns into t.'),
+    family('tell', 'sell', 'sold', 'tell', 'told', 'telled', 'tells', 'sell, sold. tell, told. They end the same way.')
+  ];
+
+  // ---- social stories: first person, mostly describing, read and never quizzed
+  var stories = [
+    { id: 'qb-start', who: 0, title: 'When work looks too big', pages: [
+      'At school, my teacher gives us work to do. Some of it is easy, and some of it looks big.',
+      'When work looks big, my body might feel heavy. I might want to do something else.',
+      'Lots of kids feel that way. Grown-ups feel that way too, sometimes.',
+      'Big work is made of small parts. One sentence is a small part. One math problem is a small part.',
+      'I can do the first small part. After that, the next part often feels easier.',
+      'If I am stuck, I can say, "I need help with this part." My teacher is glad to know.',
+      'When I finish a part, there is less to do. I can feel proud of each part.'] },
+    { id: 'qb-myside', who: 5, title: 'Telling what happened', pages: [
+      'Sometimes there is a problem at school. A grown-up may ask, "What happened?"',
+      'They ask because they were not there, or did not see. They want to understand.',
+      'Sometimes the words are hard to find. My mind might feel full. Grog feels that way too.',
+      'It is okay to say, "I need a minute." People can wait.',
+      'I can tell who was there, and where we were. Then I can tell what came first and what came next.',
+      'I can also draw it, or tell someone I trust later.',
+      'When I tell my side, people understand me better.'] },
+    { id: 'qb-chat', who: 4, title: 'Keeping a chat going', pages: [
+      'Talking with a friend is a little like tossing a ball. First one person has it, and then the other.',
+      'My friend says something. Then it is my turn to say something about it.',
+      'If Nova says, "I went swimming," I can say, "I like swimming too," or ask, "Was it cold?"',
+      'A question tells my friend that I want to hear more.',
+      'Sometimes I want to talk about my favorite thing. I can say, "Can I tell you about something else?"',
+      'Sometimes a chat stops, and that is okay too. We can just play, or sit together.',
+      'Chatting is one way that friends learn about each other.'] },
+    { id: 'qb-planb', who: 2, title: 'Plan A and Plan B', pages: [
+      'I often have an idea of how things will go. That is my Plan A.',
+      'Sometimes Plan A does not work. It rains, or a toy breaks, or a friend has another idea.',
+      'I might feel stuck or upset. That feeling is okay, and it gets smaller.',
+      'There is usually another good way. That is Plan B.',
+      'If the red marker is gone, orange can be Plan B. If the park is closed, a fort can be Plan B.',
+      'Jon makes a Plan B almost every day. Sometimes he likes it even more than Plan A.',
+      'I can say, "Plan A did not work. What is Plan B?"'] },
+    { id: 'qb-hands', who: 3, title: 'Getting a friend\'s attention', pages: [
+      'Sometimes I want a friend to look at me or play with me.',
+      'My friend may be busy, or facing the other way. They might not know that I want something.',
+      'A push or a grab can hurt or surprise people. Then they may not want to play.',
+      'Words help my friend know what I want. I can say their name, and then, "Look at this!" or "Want to play?"',
+      'In line, my hands can rest by my sides or in my pockets.',
+      'If someone says "Stop," I can stop right away. That helps people feel safe.',
+      'If my friend is busy, I can wait a little and ask again later.'] },
+    { id: 'qb-silly', who: 0, title: 'Playful time and quiet time', pages: [
+      'I like being playful. Funny songs and jokes can make people laugh.',
+      'There are times when that works well, like at the park, or playing at home.',
+      'Some places are quiet, like a library or a movie. People there want to read or hear.',
+      'When one friend starts a joke, I might want to join in. Baron feels that way a lot.',
+      'I can think, "Is it playful time or quiet time?" I can look at what other people are doing.',
+      'I can save my joke and share it later.',
+      'My friends still think I am funny, and everyone gets to enjoy the place.'] }
+  ];
+
+  return { verbs: families, wh: because.concat(clue), vocab: together, read: big, seq: story, talk: follow.concat(start, work, planb, solve), stories: stories,
+    skillNames: { because: 'Why, with because', clue: 'How do you know?', together: 'How words go together', bigidea: 'The big idea', storyparts: 'Parts of a story', followup: 'Keeping a chat going', start: 'Starting a chat',
+      hardwork: 'When work feels hard', planb: 'Plan B', solve: 'Solving problems with words', family: 'Verbs that change the same way' } };
+})();
+Object.keys(QB_MORE).forEach(function (k) {
+  if (k === 'skillNames') Object.assign(DTWLessons.skillNames, QB_MORE.skillNames);
+  else DTWLessons[k] = DTWLessons[k].concat(QB_MORE[k]);
+});
+
+// Sentences to say out loud, each full of one speech sound that comes late for many children. key: the words to say with care.
+var QB_SOUNDS = (function () {
+  'use strict';
+  function rows(sound, list) { return list.map(function (r, i) { return { id: sound + '-' + (i + 1), sound: sound, key: r[0], text: r[1] }; }); }
+  return [].concat(
+    rows('r', [['red rabbit ran', 'The red rabbit ran.'], ['rides road', 'She rides down the road.'], ['rain roof', 'I hear rain on the roof.'], ['robot room', 'The robot is in my room.'], ['read rocket', 'I read about a rocket.'], ['ring rolled', 'The ring rolled away.'], ['right rope', 'Hold the rope on the right.'], ['race river', 'We race to the river.']]),
+    rows('th', [['mouth teeth', 'My teeth are in my mouth.'], ['bath', 'I take a bath at night.'], ['three things', 'I see three things.'], ['thumb', 'I hurt my thumb.'], ['brother', 'He has a big brother.'], ['mother father', 'Ask your mother or your father.'], ['this that', 'I want this, not that.'], ['feather', 'The feather is soft.']]),
+    rows('s', [['sun sea', 'The sun is over the sea.'], ['sock soft', 'My sock is soft.'], ['sister sings', 'My sister sings.'], ['bus house', 'The bus is by the house.'], ['soup sandwich', 'I had soup and a sandwich.'], ['seven seeds', 'I have seven seeds.'], ['mouse ice', 'A mouse sat on the ice.'], ['sand summer', 'We dig in the sand in summer.']]),
+    rows('z', [['zoo zebra', 'I saw a zebra at the zoo.'], ['zip', 'Zip up your coat.'], ['bees buzz', 'The bees buzz.'], ['nose', 'My nose is cold.'], ['cheese please', 'More cheese, please.'], ['zero', 'I have zero cookies.'], ['music', 'The music is loud.'], ['puzzle', 'This puzzle is easy.']]));
+})();
+
+/* Turns the digging game's lessons into everyday ones: its characters get common kid names, its settings are left out.
+   To change the names, edit BOYS and GIRLS. Leave out the names of family, classmates and teachers. */
+const Kids = (() => {
+'use strict';
+const BOYS = ['Theo', 'Isaac', 'Noah', 'Oliver', 'James', 'Henry', 'Jack', 'Owen', 'Ethan', 'Mason', 'Logan', 'Daniel', 'Jacob', 'Caleb', 'Simon', 'Eli', 'Luke', 'Ryan', 'Dylan', 'Adam'];
+const GIRLS = ['Emma', 'Olivia', 'Sophia', 'Amelia', 'Charlotte', 'Ella', 'Lucy', 'Chloe', 'Nora', 'Maya', 'Layla', 'Maria', 'Claire', 'Ruby', 'Sadie', 'Hazel', 'Molly'];
+// The lessons say he or she for each of these, so a boy stays a boy and a girl stays a girl.
+const CAST = { Nim: BOYS, Baron: BOYS, Jon: BOYS, Grog: BOYS, Hale: GIRLS, Wren: GIRLS, Nova: GIRLS };
+const CAST_WORD = new RegExp('\\b(' + Object.keys(CAST).join('|') + ')\\b', 'g');
+// Questions with these words only make sense in the digging game.
+const GAME = /\b(pits?|dig\w*|dug|chests?|pick(axes?)?|ore|iron|coal|rattle\w*|relics?|plaza|moon\w*|rockets?|alien|glorp\w*|merman|toot\w*|layers?|gems?|crystals?|miners?|fossils?|bones?|skeletons?|lamp|ladder|caves?|crew|jungle|vines?|shells?|sea turtles?|antenna\w*|blocks?|pebbles?|own tail|webs|lives in the sea|for a brother)\b/i;
+// The same for story lines, reworded so that every story can be kept.
+const STORY_LINES = [
+  ['cards and chest puzzles', 'cards and board games'],
+  ['I plan to dig until my bag is full.', 'I plan to play outside all afternoon.'],
+  ['When can I dig again?', 'When can I play again?'],
+  ['The pit will still be there tomorrow. My bones will still be in the museum.', 'My toys will still be there tomorrow. I can play another day.'],
+  ['The relic party is loud too.', 'A birthday party can be loud too.'],
+  ['At the relic party, my friends cheer and confetti pops.', 'At a party, my friends cheer and balloons pop.'],
+  ['asks to swing on vines too', 'asks to join in'],
+  ['or I dig the wrong block', 'or I put my shoes on the wrong feet'],
+  ['Jon trips over his tail almost every day.', 'Jon trips over his shoelaces sometimes.'],
+  ['a new crew member is like', 'a new teacher is like'],
+  ['My shiny crystal is', 'My favorite toy car is'],
+  ['Grog has a special pebble.', 'Grog has a special rock.'],
+  ['Baron does, especially when he toots!', 'Baron does too.'],
+  ['school or the pit gets', 'school or a party gets'],
+  ['the jungle has fruits that look very strange', 'some fruits look very strange']
+];
+
+function mapText(v, f) {
+  if (typeof v === 'string') return f(v);
+  if (Array.isArray(v)) return v.map(x => mapText(x, f));
+  return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'id' ? x : mapText(x, f)])) : v;
+}
+const words = it => JSON.stringify(Object.assign({}, it, { id: '', skill: '' }));
+const everyday = it => !GAME.test(words(it));
+
+// One item with fresh names: the same name all the way through, and no two names starting with the same letter.
+function rename(it) {
+  // Talking questions are about "you", so ask what you could say unless the scene names the hero.
+  if (it.ask && !/\bNim\b/.test(it.text)) it = Object.assign({}, it, { ask: it.ask.replace(/\bcould Nim\b/, 'could you') });
+  const text = words(it), names = {};
+  for (const old of new Set(text.match(CAST_WORD) || [])) {
+    const taken = Object.values(names).map(n => n[0]), free = CAST[old].filter(n => !taken.includes(n[0]) && !text.includes(n));
+    names[old] = free[Math.floor(Math.random() * free.length)];
+  }
+  return mapText(it, s => s.replace(CAST_WORD, old => names[old]));
+}
+function story(s) { return rename(mapText(s, t => STORY_LINES.reduce((x, [a, b]) => x.replace(a, b), t))); }
+return { BOYS, GIRLS, STORY_LINES, GAME, everyday, rename, story };
+})();
+
+/* The picker: what to ask next, with nothing repeated until its list is used up.
+   const bank = QuestionBank.create({ load, save, everyday, grade });
+     load()/save(seen)  the game's own storage for { 'verb:go': timesShown }. Ids never change, so progress survives updates.
+     everyday           true: common kid names, no digging questions. false: the digging game's cast and settings.
+   bank.question('talk') or bank.question(QuestionBank.PRIORITY) -> { id, subj, skill, text, ask, answer, opts, say, hint(o) }
+   bank.sound(['r', 'th']) -> { id, sound, key, text }, a sentence to say out loud (see voice.js).
+   bank.story() -> { id, title, pages }; call bank.mark('story', story) once it has been read. */
+const QuestionBank = (() => {
+'use strict';
+const LIST = { verb: 'verbs', plural: 'plurals', grammar: 'grammar', talk: 'talk', feel: 'feel', read: 'read', wh: 'wh', seq: 'seq', vocab: 'vocab' };
+const SUBJECTS = Object.keys(LIST);
+const ASK = { verb: 'Which word fits? It already happened.', plural: 'Which word means more than one?', grammar: 'Which word fits?' };
+// Skills worth extra practice: explaining, how words connect, telling a story, conversation, getting unstuck.
+const PRIORITY = ['because', 'clue', 'together', 'bigidea', 'storyparts', 'followup', 'start', 'hardwork', 'planb', 'solve', 'repair', 'topic', 'no', 'join'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function create({ load = () => ({}), save = () => {}, everyday = true, grade = 1 } = {}) {
+  const seen = Object.assign({}, load());
+  const mark = (kind, it) => { const k = kind + ':' + it.id; seen[k] = (seen[k] || 0) + 1; save(seen); };
+  const list = s => DTWLessons[LIST[s]].filter(i => i.grade <= grade && (!everyday || Kids.everyday(i))).map(it => ({ s, it }));
+  function least(entries) {
+    const n = e => seen[e.s + ':' + e.it.id] || 0, lo = Math.min(...entries.map(n));
+    return pick(entries.filter(e => n(e) === lo));
+  }
+  function question(want) {
+    let from;
+    if (Array.isArray(want)) { // take turns between the skills, so a long list does not crowd out a short one
+      const all = SUBJECTS.flatMap(list).filter(e => want.includes(e.it.skill)), lo = Math.min(...all.map(e => seen[e.s + ':' + e.it.id] || 0));
+      const fresh = all.filter(e => (seen[e.s + ':' + e.it.id] || 0) === lo), skill = pick([...new Set(fresh.map(e => e.it.skill))]);
+      from = fresh.filter(e => e.it.skill === skill);
+    } else from = list(want);
+    const { s: subj, it: found } = least(from); mark(subj, found);
+    const it = everyday ? Kids.rename(found) : found, q = { id: subj + ':' + it.id, subj, skill: it.skill || subj, text: it.text };
+    if (it.opts) Object.assign(q, { ask: it.ask || (it.skill === 'tense' ? 'Which word fits? Look for the time word.' : ASK[subj] || ''), answer: it.opts[0], opts: it.show ? it.show.slice() : shuffle(it.opts.slice()), hint: o => (it.why && it.why[it.opts.indexOf(o)]) || it.tip || '' });
+    else {
+      const answer = subj === 'verb' ? it.past : it.many, tip = subj === 'verb' ? `Today I ${it.base}. Yesterday I ${answer}.` : `One ${it.one}, two ${answer}.`;
+      Object.assign(q, { ask: ASK[subj], answer, opts: shuffle([answer, ...it.wrong]), hint: () => tip });
+    }
+    // Sentences worth saying out loud: past tense, and whole answers to why and how.
+    q.say = subj === 'verb' ? q.text.replace('___', q.answer).split(/(?<=[.!?]) /).pop() : ['because', 'clue', 'together', 'followup', 'hardwork'].includes(q.skill) && !q.answer.startsWith('(') ? q.answer : '';
+    return q;
+  }
+  function story() { const s = least(DTWLessons.stories.map(it => ({ s: 'story', it }))).it; return everyday ? Kids.story(s) : s; }
+  // a sentence for one speech sound: { id, sound, key, text }; sounds narrows it, e.g. ['r', 'th']
+  function sound(sounds) { const e = least(QB_SOUNDS.filter(i => !sounds || sounds.includes(i.sound)).map(it => ({ s: 'sound', it }))).it; mark('sound', e); return e; }
+  return { question, story, sound, mark, seen };
+}
+return { create, SUBJECTS, PRIORITY };
 })();

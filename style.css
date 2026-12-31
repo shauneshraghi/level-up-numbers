@@ -44,16 +44,18 @@ h2{font-size:36px}
 #resultCard p{margin:0;font-size:18px;line-height:1.35}#earned{font-size:36px}
 #resultTitle{animation:pop .5s cubic-bezier(.2,1.8,.5,1)}
 #unlock{width:100%;font-size:14px}.meter{margin-top:6px;height:18px;border-radius:10px;border:2px solid #fff;background:#0a3f8655;overflow:hidden}.meter i{transition:width 1s .4s}
-#homework{justify-content:center;background:#0a3f8699}
-#hwCard{pointer-events:auto;touch-action:pan-y;overflow-y:auto;width:min(100%,460px);max-height:100%;background:#fff;color:#1b2b4d;border:4px solid #2f9bf0;border-radius:28px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px;font-weight:700}
-#hwCard>*{flex-shrink:0}
-#hwCard h2{font-size:20px;line-height:1.2;letter-spacing:0;color:#1c5fc4;-webkit-text-stroke:0;filter:none}
-#hwCard p{margin:0;line-height:1.4}#hwText{font-size:22px}#hwAsk{font-size:18px;color:#1c5fc4}#hwAsk:empty,#hwTip:empty{display:none}
+#homework,#app{justify-content:center;background:#0a3f8699}
+.panel{pointer-events:auto;touch-action:pan-y;overflow-y:auto;width:min(100%,460px);max-height:100%;background:#fff;color:#1b2b4d;border:4px solid #2f9bf0;border-radius:28px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px;font-weight:700}
+.panel>*{flex-shrink:0}
+.panel h2{font-size:20px;line-height:1.2;letter-spacing:0;color:#1c5fc4;-webkit-text-stroke:0;filter:none}
+.panel p{margin:0;line-height:1.4}#hwText{font-size:22px}#hwAsk{font-size:18px;color:#1c5fc4}#hwAsk:empty,#hwTip:empty{display:none}
 #hwTip{font-size:17px;background:#fff3c4;border-radius:14px;padding:10px 12px}
 #hwOpts{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
 .answer{width:100%;min-height:52px;padding:10px 14px;border-radius:16px;border:3px solid #2f9bf0;background:#e8f4ff;font-size:19px}
 .answer:disabled{opacity:.4;border-color:#9ab;cursor:default}.answer.right{background:#63dd5c;border-color:#27a83a}
-#hwOpts .big{color:#fff}.back{background:none;font-size:16px;color:#1c5fc4;padding:10px 20px}
+.panel .big{color:#fff}#openApp{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 62px)}
+#appCode{width:100%;font:15px monospace;padding:8px;border:2px solid #9ab;border-radius:10px;resize:none;user-select:text;-webkit-user-select:text;touch-action:auto}#appNote:empty{display:none}.back{background:none;font-size:16px;color:#1c5fc4;padding:10px 20px}
+#hwMeter{width:80%;height:16px;border-radius:9px;background:#cfdcec;overflow:hidden}#hwLevel{display:block;height:100%;width:0;background:#2ecb3c}
 #hwDots{display:flex;gap:8px}#hwDots i{width:12px;height:12px;border-radius:50%;background:#cfdcec}#hwDots i.on{background:#2ecb3c}
 @keyframes pop{from{transform:scale(0) rotate(-12deg)}}
 @keyframes rise{from{transform:translateY(110%)}}

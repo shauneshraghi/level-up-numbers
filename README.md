@@ -13,12 +13,23 @@ A mobile-friendly 3D number runner. Drag left and right (or use the arrow keys) 
 
 Each run is unlocked by a little speech and language homework (`homework.js`). In the game it is called a power-up, never homework:
 
-- A new level asks three questions. The first is a past-tense verb; the others lean towards talking with friends and reading (what happens next), with feelings, WH questions, order of events, grammar, plurals and word meanings mixed in.
+- A new level asks three questions: a past-tense verb, a priority skill (explaining why, how words go together, parts of a story, keeping a chat going, asking for help, Plan B...) and one from any subject.
+- After a past-tense or explaining question, the game asks the player to say the sentence. Every other set also ends with a sentence for r, th, s or z. The player can record it and hear it back (`voice.js`). It is not scored, and the recording stays on the device and is not kept.
 - Every third new level is a social story to read instead. Stories are not quizzed.
 - Trying a level again asks one question.
 - A miss shows a hint and the same question stays. Nothing repeats until its list is used up.
 
-`lessons.js` is an unchanged copy of `js/lessons.js` from [dig-through-worlds](https://github.com/shauneshraghi/dig-through-worlds). Edit the words there and copy the file over. `names.js` swaps that game's characters for common kid names (edit the `BOYS` and `GIRLS` lists), skips questions about digging and rewords the digging lines in the stories. The set sizes and grade are constants at the top of `homework.js`.
+`question-bank.js` is built in the separate question-bank repository, which several games share. Change questions, stories and names there and run its `scripts/sync.sh`.
+
+## Saved progress
+
+Progress is in the browser's local storage under `lun-` keys, so updates do not touch it. Clearing website data does, and Safari may clear sites that have not been used for a while; the installed app is safer. Never rename a key, change its meaning or change a question id. It belongs to one browser and one web address: another device, or the Netlify address instead of the GitHub Pages one, starts fresh. So does the Home Screen app on iPhone and iPad, which keeps its own storage; the ⚙️ button on the start screen copies progress as a code to load there (`app.js`).
+
+## Install
+
+On iPhone or iPad, open the site in Safari, tap Share, then Add to Home Screen. It runs full screen and offline (`manifest.webmanifest`, `sw.js`; add new files to the list in `sw.js`).
+
+Bump the `?v=N` stamps in `index.html` whenever a script or the stylesheet changes, so browsers do not mix old and new files.
 
 ## Play locally
 

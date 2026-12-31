@@ -11,12 +11,16 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('lun-' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem('lun-' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
 };
+// Saved progress outlives updates: never rename a key or change what it means; add a new key instead.
 const oldUpgrades = store.get('upgrades', {}) || {};
+const num = (v, d) => typeof v === 'number' && v >= 0 && isFinite(v) ? v : d;
 const save = {
-  level: store.get('best', 1), coins: store.get('coins', 0),
-  start: oldUpgrades.start || 0, income: oldUpgrades.bonus || 0,
+  level: Math.max(1, Math.floor(num(store.get('best', 1), 1))), coins: num(store.get('coins', 0), 0),
+  start: num(oldUpgrades.start, 0), income: num(oldUpgrades.bonus, 0),
   costume: store.get('costume', 'classic'), accessory: store.get('accessory', 'none'), sound: store.get('sound', true)
 };
+// Ask the browser not to clear the save when it runs short of space.
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 function persist() {
   store.set('best', save.level); store.set('coins', save.coins);
   store.set('upgrades', { start: save.start, bonus: save.income });
@@ -507,7 +511,7 @@ function toStart(rebuild = true) {
   combo = 0; pedestal.visible = false; dress(); player.root.rotation.set(0, 0, 0);
   show('start'); refresh();
 }
-function show(id) { for (const s of ['start', 'style', 'homework', 'result']) $(s).classList.toggle('hidden', s !== id); }
+function show(id) { for (const s of ['start', 'app', 'style', 'homework', 'result']) $(s).classList.toggle('hidden', s !== id); }
 function refresh() {
   $('levelNow').textContent = save.level; $('coinCount').textContent = fmt(save.coins); $('sound').textContent = save.sound ? '🔊' : '🔇';
   $('startValue').textContent = fmt(startNumber()); $('startCost').textContent = '💵 ' + fmt(startCost()); $('incomeValue').textContent = 'x' + incomeRate().toFixed(1); $('incomeCost').textContent = '💵 ' + fmt(incomeCost());
@@ -716,6 +720,8 @@ $('buyIncome').onclick = () => buy($('buyIncome'), incomeCost(), 'income');
 $('sound').onclick = () => { save.sound = !save.sound; persist(); refresh(); tone(700); };
 $('next').onclick = () => { tone(800, .1, 'triangle'); toStart(); updateCamera(0, true); };
 $('openStyle').onclick = () => { mode = 'style'; pedestal.visible = true; world.group.visible = false; show('style'); wardrobe(); updateCamera(0, true); };
+$('openApp').onclick = () => { mode = 'app'; App.open(); show('app'); };
+$('appDone').onclick = () => { mode = 'start'; show('start'); };
 $('styleDone').onclick = () => { world.group.visible = true; toStart(false); updateCamera(0, true); };
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; wardrobe(); });
 
