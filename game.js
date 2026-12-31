@@ -720,7 +720,9 @@ $('buyIncome').onclick = () => buy($('buyIncome'), incomeCost(), 'income');
 $('sound').onclick = () => { save.sound = !save.sound; persist(); refresh(); tone(700); };
 $('next').onclick = () => { tone(800, .1, 'triangle'); toStart(); updateCamera(0, true); };
 $('openStyle').onclick = () => { mode = 'style'; pedestal.visible = true; world.group.visible = false; show('style'); wardrobe(); updateCamera(0, true); };
-$('openApp').onclick = () => { mode = 'app'; App.open(); show('app'); };
+$('openApp').onclick = () => { mode = 'app'; App.open(); micText(); show('app'); };
+const micText = () => { $('appMic').textContent = 'VOICE RECORDING: ' + (store.get('mic', true) ? 'ON' : 'OFF'); };
+$('appMic').onclick = () => { store.set('mic', !store.get('mic', true)); micText(); };
 $('appDone').onclick = () => { mode = 'start'; show('start'); };
 $('styleDone').onclick = () => { world.group.visible = true; toStart(false); updateCamera(0, true); };
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; wardrobe(); });
@@ -757,7 +759,7 @@ function frame(now) {
   // Drop quality on devices that cannot keep up.
   if (raw < .2 && ++frames > 30) { slow = raw > .027 ? slow + 1 : Math.max(0, slow - .5); if (slow > 50) { slow = 0; if (pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - .5); resize(); } else if (sun.castShadow) sun.castShadow = false; } }
 }
-Homework.init({ store, sfx: { good: () => sfx.good(), page: () => tone(800, .1, 'triangle') } });
+Homework.init({ store, reward: n => { save.coins += n; persist(); refresh(); sfx.good(); }, sfx: { good: () => sfx.good(), page: () => tone(800, .1, 'triangle') } });
 toStart(); updateCamera(0, true); requestAnimationFrame(frame);
 window.LUN = { step, get run() { return run; }, get world() { return world; }, get mode() { return mode; }, save };
 })();
