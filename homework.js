@@ -78,7 +78,7 @@ function askAll(kinds, done) {
       const b = buttons[k]; busy = true;
       if (o === q.answer) {
         Voice.stop(); b.classList.add('right'); b.textContent = '✅ ' + o; $('hwTip').textContent = ''; $('hwText').textContent = q.text.replace('___', o); sfx.good(); party(); i++; dots(kinds.length, i);
-        setTimeout(q.word ? () => sayIt(q.word, q.pic || '🗣️', next) : next, RIGHT_WAIT);
+        setTimeout(() => { Voice.stop(); if (q.word) sayIt(q.word, q.pic || '🗣️', next); else next(); }, RIGHT_WAIT);
       } else { // same question again, without that answer
         b.disabled = true; $('hwTip').textContent = '💡 ' + q.hint(o); $('hwTip').scrollIntoView({ block: 'nearest' });
         setTimeout(() => { busy = false; }, MISS_WAIT);

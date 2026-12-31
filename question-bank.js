@@ -4191,7 +4191,7 @@ var QB_SILLY = (function () {
     ['stuck', '✏️🤔', 'You are stuck.', 'What can you say?', '🙋 "Help, please"', '💨 "Pffft"', 'Ha! Now ask for help.', '😡 "Bad paper!"', 'The paper is sorry. Who can help?']
   ]);
   var planb = rows('planb', [
-    ['potty', '🚽🔒', 'The potty is busy!', 'What is Plan B?', '🚪 Find another one', '🪴 Use a plant', 'Ha! The plant says no thanks.', '😡 Kick the door', 'Is there another bathroom?'],
+    ['potty', '🚽🔒', 'The potty is busy!', 'What is Plan B?', '🚪 Find another one', '🪴 Use a plant', 'Ha! The plant would not like that.', '😡 Kick the door', 'Is there another bathroom?'],
     ['marker', '🖍️❌', 'No brown for your poop picture!', 'What is Plan B?', '💜 Purple poop!', '😭 Never draw', 'You can still draw!', '🍽️ Eat crayons', 'Try another color!'],
     ['socks', '🧦💩', 'Your socks fell in poop!', 'What is Plan B?', '🧦 Clean socks', '👃 Wear them', 'Pee-yew! Is there another pair?', '😭 Cry all day', 'Is there another pair?']
   ]);
@@ -4213,11 +4213,11 @@ var QB_SILLY = (function () {
   var no = rows('no', [
     ['turn', '🚲🙅', 'Friend says, "Not now."', 'What can you say?', '👌 "Okay. Later?"', '✋ Grab it', 'Grabbing makes friends upset.', '💨 Toot on it', 'Ha! What about later?'],
     ['candy', '🍬🙅', 'Mom says no candy.', 'What can you say?', '👌 "Okay, Mom"', '😱 Scream', 'Take a breath first.', '🩲 Hide it in underwear', 'Ha! Sticky! Try okay.'],
-    ['hug', '🤗🙅', 'Friend wants no hug.', 'What can you do?', '👋 Wave', '🤗 Hug anyway', 'No means no.', '😡 Yell', 'How else can you say hi?']
+    ['hug', '🤗🙅', 'Friend wants no hug.', 'What can you do?', '👋 Wave', '🤗 Hug anyway', 'Your friend said how they feel.', '😡 Yell', 'How else can you say hi?']
   ]);
   var join = rows('join', [
     ['tag', '🏃🏃', 'Kids play tag.', 'What can you say?', '🙋 "Can I play?"', '✋ Push in', 'Pushing hurts. Use words.', '🤐 Nothing', 'They cannot tell. Ask!'],
-    ['blocks', '🧱🧒', 'Kids build a big potty.', 'What can you say?', '🙋 "Can I help?"', '👟 Kick it', 'Oh no, the potty!', '😴 "I sleep"', 'How can you join?'],
+    ['blocks', '🧱🧒', 'Kids build a big potty.', 'What can you say?', '🙋 "Can I help?"', '👟 Kick it', 'Oops, the poor potty!', '😴 "I sleep"', 'How can you join?'],
     ['wait', '⚽🧒', 'The game is busy.', 'What is first?', '👀 Watch and wait', '⚽ Take the ball', 'They need that ball!', '📣 Scream', 'Is there a pause soon?']
   ]);
   var emotion = rows('emotion', [
@@ -4285,7 +4285,7 @@ const WORDS = {};
 'happy glad 😄|sad 😢|angry mad 😠|scared 😨|tired sleepy 😴|sick 🤒|surprised 😮|proud 😎|hot 🥵|cold 🥶|baby 👶|doctor 🩺|teacher 🧑‍🏫|party 🎉|' +
 'potty toilet 🚽|poop 💩|fart 💨|foot feet 🦶|tooth teeth 🦷|nose 👃|hand hands ✋|ear ears 👂|eye eyes 👀|bath 🛁|soap 🧼').split('|').forEach(row => { const w = row.split(' '), pic = w.pop(); w.forEach(x => { WORDS[x] = pic; }); });
 const words = t => t.toLowerCase().match(/[\p{L}\d][\p{L}\d'’-]*/gu) || [];
-const find = t => [...new Set(words(t).map(w => Object.hasOwn(WORDS, w) ? WORDS[w] : '').filter(Boolean))];
+const find = t => [...new Set(words(t).map((w, i, all) => all[i - 1] !== 'not' && Object.hasOwn(WORDS, w) ? WORDS[w] : '').filter(Boolean))];
 const of = t => find(t).slice(0, 3).join('');
 function each(opts) { const p = opts.map(o => find(o)[0] || ''); return p.every(Boolean) && new Set(p).size === p.length ? p : opts.map(() => ''); }
 return { of, each, count: t => words(t).length };
@@ -4377,7 +4377,10 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.fl
 function create({ load = () => ({}), save = () => {}, everyday = true, grade = 1, maxWords = Infinity } = {}) {
   const seen = Object.assign({}, load());
   const mark = (kind, it) => { const k = kind + ':' + it.id; seen[k] = (seen[k] || 0) + 1; save(seen); };
-  const list = s => DTWLessons[LIST[s]].filter(i => i.grade <= grade && (!everyday || Kids.everyday(i)) && Pics.count([i.text, i.ask || ''].concat(i.opts || []).join(' ')) <= maxWords).map(it => ({ s, it }));
+  const list = s => DTWLessons[LIST[s]].filter(i => i.grade <= grade && (!everyday || Kids.everyday(i))).map(it => ({ s, it }));
+  const length = e => Pics.count([e.it.text, e.it.ask || ''].concat(e.it.opts || []).join(' '));
+  // Those within the word limit, or the shortest ones when none are.
+  const short = entries => { const cap = Math.max(maxWords, Math.min(...entries.map(length))); return entries.filter(e => length(e) <= cap); };
   function least(entries) {
     const n = e => seen[e.s + ':' + e.it.id] || 0, lo = Math.min(...entries.map(n));
     return pick(entries.filter(e => n(e) === lo));
@@ -4385,10 +4388,10 @@ function create({ load = () => ({}), save = () => {}, everyday = true, grade = 1
   function question(want) {
     let from;
     if (Array.isArray(want)) { // take turns between the skills, so a long list does not crowd out a short one
-      const all = SUBJECTS.flatMap(list).filter(e => want.includes(e.it.skill)), lo = Math.min(...all.map(e => seen[e.s + ':' + e.it.id] || 0));
+      const all = short(SUBJECTS.flatMap(list).filter(e => want.includes(e.it.skill))), lo = Math.min(...all.map(e => seen[e.s + ':' + e.it.id] || 0));
       const fresh = all.filter(e => (seen[e.s + ':' + e.it.id] || 0) === lo), skill = pick([...new Set(fresh.map(e => e.it.skill))]);
       from = fresh.filter(e => e.it.skill === skill);
-    } else from = list(want);
+    } else from = short(list(want));
     const { s: subj, it: found } = least(from); mark(subj, found);
     const it = everyday ? Kids.rename(found) : found, q = { id: subj + ':' + it.id, subj, skill: it.skill || subj, text: it.text };
     if (it.opts) Object.assign(q, { ask: it.ask || (it.skill === 'tense' ? 'Which word fits? Look for the time word.' : ASK[subj] || ''), answer: it.opts[0], opts: it.show ? it.show.slice() : shuffle(it.opts.slice()), hint: o => (it.why && it.why[it.opts.indexOf(o)]) || it.tip || '' });
