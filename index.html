@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -20,6 +20,7 @@
 
 <div id="hud">
   <button class="round" id="sound" aria-label="Sound">🔊</button>
+  <button class="round" id="music" aria-label="Music">♫</button>
   <div id="track"><span id="levelNow">1</span><div id="bar"><i id="fill"></i></div><span>🏁</span></div>
   <div id="coins">💵 <b id="coinCount">0</b></div>
 </div>
@@ -28,6 +29,7 @@
 <section id="start" class="screen">
   <button class="round" id="openApp" aria-label="For grown-ups">⚙️</button>
   <h1>LEVEL UP<br><em>NUMBERS</em></h1>
+  <div id="place"></div>
   <div id="swipe"><div id="hand">👆</div><span id="swipeText">SWIPE TO START</span></div>
   <div class="cards">
     <button class="card" id="buyStart"><small>START NUMBER</small><b id="startValue">2</b><span id="startCost"></span></button>
@@ -84,10 +86,12 @@
 </section>
 
 <script src="vendor/three.min.js"></script>
-<script src="question-bank.js?v=3"></script>
-<script src="voice.js?v=3"></script>
-<script src="homework.js?v=3"></script>
-<script src="app.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="question-bank.js?v=4"></script>
+<script src="voice.js?v=4"></script>
+<script src="homework.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script src="worlds.js?v=4"></script>
+<script src="music.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>

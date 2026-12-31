@@ -31,9 +31,15 @@ On iPhone or iPad, open the site in Safari, tap Share, then Add to Home Screen. 
 
 Bump the `?v=N` stamps in `index.html` whenever a script or the stylesheet changes, so browsers do not mix old and new files.
 
+## Worlds and music
+
+Each level is in the next world: ocean (level 1), palm island, desert, crystal cave, volcano, the moon, Jupiter, snow land, jungle, then ocean again. A level always looks the same. `worlds.js` holds each world's colours, ground, scenery and horizon.
+
+`music.js` synthesises an eight-bar loop for each world, with no audio files. It is full while running, softer on the start and result screens, softest during the questions, and stops on a loss. The ♫ button turns music off by itself (saved as `lun-music`); the speaker button silences music and effects.
+
 ## Play locally
 
-Open `index.html` in a modern browser. There is no build step: `game.js` is the game and `vendor/three.min.js` is three.js r159.
+Open `index.html` in a modern browser. There is no build step: `game.js` is the game, `worlds.js` and `music.js` are its scenery and music, and `vendor/three.min.js` is three.js r159.
 
 ## Publish
 

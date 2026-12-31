@@ -6,7 +6,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hidden{display:none!important}
 #flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:#ff2d4f}
 #hud{position:fixed;z-index:3;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}
-.round{pointer-events:auto;width:44px;height:44px;border-radius:50%;background:#0a4fa866;font-size:20px;padding:0}
+.round{pointer-events:auto;flex-shrink:0;width:44px;height:44px;border-radius:50%;background:#0a4fa866;font-size:20px;padding:0}
+#music{margin:0 auto 0 -4px;font-size:24px;position:relative}#coins{margin-left:auto}#music.off{opacity:.6}#music.off:after{content:'';position:absolute;left:9px;right:9px;top:21px;height:3px;border-radius:2px;background:#fff;transform:rotate(-45deg)}
+#place{margin-top:10px;background:#00000055;border-radius:16px;padding:5px 14px;font-size:15px;letter-spacing:.08em}
 #track{flex:1;max-width:340px;display:flex;align-items:center;gap:7px;font-size:20px}
 #levelNow{min-width:36px;height:36px;padding:0 6px;border-radius:18px;background:#ffb52e;border:3px solid #fff;display:grid;place-items:center;font-size:16px;text-shadow:0 1px 2px #a55a00}
 #bar{flex:1;height:14px;border-radius:9px;background:#0a3f8655;border:2px solid #fff;overflow:hidden}
@@ -32,7 +34,7 @@ h2{font-size:36px}
 .card:active,.big:active{transform:translateY(4px);box-shadow:none}
 .card.nope{animation:nope .3s}
 .big{width:100%;max-width:330px;padding:15px;border-radius:20px;font-size:24px;background:linear-gradient(#ffd64a,#ff9d1c);border:3px solid #fff;box-shadow:0 6px 0 #b8600b;text-shadow:0 2px 0 #b8600b}
-#style p{margin:8px 0 auto;font-size:18px}
+#style p{margin:8px 0 auto;font-size:18px;text-shadow:0 1px 5px #0009}
 #wardrobe{pointer-events:auto;width:min(100%,460px);background:#1255b8;border-radius:24px;padding:12px;border:3px solid #ffffff55}
 .tabs{display:flex;gap:8px;margin-bottom:10px}.tabs button{flex:1;padding:10px;border-radius:12px;background:#0b3b87;font-size:14px}.tabs button.on{background:#2f9bf0}
 #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
@@ -64,4 +66,4 @@ h2{font-size:36px}
 @keyframes swipe{0%,100%{transform:translateX(-60px)}50%{transform:translateX(60px)}}
 @keyframes nope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes shout{0%{opacity:0;transform:scale(.2) rotate(-8deg)}18%{opacity:1;transform:scale(1.2) rotate(3deg)}30%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-50px)}}
-@media(max-height:600px){.screen{padding-top:58px}h1{font-size:34px}#hand{display:none}#swipe{margin-bottom:10px}#grid{grid-template-columns:repeat(8,1fr)}#wardrobe{padding:8px}}
+@media(max-height:600px){.screen{padding-top:58px}h1{font-size:34px}#hand{display:none}#swipe{margin-bottom:10px}#place{display:none}#grid{grid-template-columns:repeat(8,1fr)}#wardrobe{padding:8px}}

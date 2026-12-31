@@ -44,8 +44,8 @@ let audio = null;
 function tone(f, d = .12, type = 'sine', vol = .09, delay = 0, slide = 1) {
   if (!save.sound) return;
   try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === 'suspended') audio.resume();
+    audio = audio || Music.context();
+    if (audio.state !== 'running') audio.resume();
     const t = audio.currentTime + delay, o = audio.createOscillator(), g = audio.createGain();
     o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t + d);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
@@ -267,29 +267,8 @@ function animate(ch, t, state, speed = 1) {
   if (ch.flame) ch.flame.scale.y = .8 + Math.random() * .6;
 }
 
-/* ---------- themes ---------- */
-const THEMES = [
-  { top: '#2f8df0', low: '#a9e2ff', a: 0xffffff, b: 0xe3e6ee, rail: 0xffffff, sea: 0x2492f2 },
-  { top: '#ff9f6b', low: '#ffe0b8', a: 0xffffff, b: 0xe9e2df, rail: 0xffffff, sea: 0xffb884 },
-  { top: '#7fa6ff', low: '#d9d4ff', a: 0xf3efff, b: 0xe0d9fb, rail: 0xcfc4fa, sea: 0x86b4ff },
-  { top: '#c478ff', low: '#f5cbff', a: 0xfff2ff, b: 0xf3d9fb, rail: 0xffffff, sea: 0xd79bff },
-  { top: '#23b99a', low: '#c6ffe6', a: 0xffffff, b: 0xdff0ea, rail: 0xffffff, sea: 0x3fd0ae },
-  { top: '#2b2f8f', low: '#8f7bf0', a: 0xe9e6ff, b: 0xcbc6f2, rail: 0xffe15a, sea: 0x3a3fb0 }
-];
-let sky = null;
-function setTheme(th) {
-  const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, th.top); g.addColorStop(.07, th.low); g.addColorStop(1, th.low); x.fillStyle = g; x.fillRect(0, 0, 4, 256);
-  if (sky) sky.dispose(); sky = new THREE.CanvasTexture(c); sky.colorSpace = THREE.SRGBColorSpace;
-  scene.background = sky; scene.fog.color.set(th.low); sea.material.color.set(th.sea);
-}
-const sea = (() => {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-  x.fillStyle = '#e4e8f0'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#fff'; x.lineWidth = 3; x.lineCap = 'round';
-  for (let i = 0; i < 44; i++) { const a = (i * 97) % 226 + 10, b = (i * 61) % 236 + 10, r = 6 + i % 9; x.beginPath(); x.arc(a, b, r, i, i + 2.2); x.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 16); t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshBasicMaterial({ map: t })); m.rotation.x = -Math.PI / 2; m.position.y = -9; scene.add(m); return m;
-})();
+/* ---------- the world around the track (worlds.js) ---------- */
+const scenery = Worlds.create(scene, renderer, hemi, sun, calm);
 
 /* ---------- particles, floating words ---------- */
 const PMAX = 260, pMesh = new THREE.InstancedMesh(G.box, new THREE.MeshBasicMaterial(), PMAX), parts = [], dummy = new THREE.Object3D(), tint = new THREE.Color();
@@ -354,7 +333,7 @@ function clearWorld() {
 function buildLevel(level) {
   clearWorld();
   const rnd = random(level * 7919 + 13), pick = a => a[Math.floor(rnd() * a.length)], int = (a, b) => a + Math.floor(rnd() * (b - a + 1)), side = () => rnd() < .5 ? -1 : 1;
-  const group = new THREE.Group(), objects = [], holes = [], theme = THEMES[(level - 1) % THEMES.length];
+  const group = new THREE.Group(), objects = [], holes = [], theme = Worlds.pick(level);
   const put = (type, d, x, node, extra) => { node.position.x += x; node.position.z = -d; group.add(node); const o = Object.assign({ type, d, x, node }, extra); objects.push(o); return o; };
   const cube = (d, x, color, text, extra) => put('cube', d, x, numberCube(color, text), Object.assign({ color }, extra));
   const top = Math.min(5 + level, 25);
@@ -453,8 +432,8 @@ function buildLevel(level) {
   });
   const podium = new THREE.Group(), pz = finish + 14 + WALLS.length * gap + 14;
   podium.add(mesh(G.cyl, 0x2f9bf0, 0, -1, 0, 22, 1.2, 22), mesh(G.cyl, 0xffffff, 0, -.6, 0, 16, 1, 16), mesh(G.cyl, 0x2f9bf0, 0, -.3, 0, 10, .8, 10)); podium.position.z = -pz; group.add(podium); objects.push({ type: 'floor', d: pz, node: podium });
-  scene.add(group); setTheme(theme);
-  world = { group, objects, holes, finish, walls, level, speed: Math.min(9.6 + level * .14, 12.5) };
+  scene.add(group); scenery.set(theme); $('place').textContent = theme.name;
+  world = { group, objects, holes, finish, walls, level, theme, speed: Math.min(9.6 + level * .14, 12.5) };
 }
 
 /* ---------- game state ---------- */
@@ -514,6 +493,7 @@ function toStart(rebuild = true) {
 function show(id) { for (const s of ['start', 'app', 'style', 'homework', 'result']) $(s).classList.toggle('hidden', s !== id); }
 function refresh() {
   $('levelNow').textContent = save.level; $('coinCount').textContent = fmt(save.coins); $('sound').textContent = save.sound ? '🔊' : '🔇';
+  $('music').classList.toggle('off', !save.sound || !Music.on);
   $('startValue').textContent = fmt(startNumber()); $('startCost').textContent = '💵 ' + fmt(startCost()); $('incomeValue').textContent = 'x' + incomeRate().toFixed(1); $('incomeCost').textContent = '💵 ' + fmt(incomeCost());
   $('buyStart').classList.toggle('poor', save.coins < startCost()); $('buyIncome').classList.toggle('poor', save.coins < incomeCost());
   const all = COSTUMES.concat(ACCESSORIES).filter(i => i.at); $('styleCount').textContent = all.filter(unlocked).length + '/' + all.length;
@@ -694,7 +674,7 @@ function step(dt) {
   updateObjects(dt); updateParticles(dt); updateWords(dt, mode === 'run' ? -(run.d - prev) : 0);
   const f = $('flash'); if (+f.style.opacity > 0) f.style.opacity = Math.max(0, f.style.opacity - dt * 1.4);
   const at = mode === 'style' ? -296 : run.d;
-  sun.position.set(-7, 22, -at + 10); sun.target.position.set(0, 0, -at - 6); sea.position.z = -at - 60; sea.material.map.offset.y = (at + 60) / 16.25 + clock * .015;
+  sun.position.set(-7, 22, -at + 10); sun.target.position.set(0, 0, -at - 6); scenery.update(at, clock);
 }
 
 /* ---------- input ---------- */
@@ -718,6 +698,7 @@ function buy(btn, cost, kind) {
 $('buyStart').onclick = () => buy($('buyStart'), startCost(), 'start');
 $('buyIncome').onclick = () => buy($('buyIncome'), incomeCost(), 'income');
 $('sound').onclick = () => { save.sound = !save.sound; persist(); refresh(); tone(700); };
+$('music').onclick = () => { Music.toggle(); refresh(); tone(700); };
 $('next').onclick = () => { tone(800, .1, 'triangle'); toStart(); updateCamera(0, true); };
 $('openStyle').onclick = () => { mode = 'style'; pedestal.visible = true; world.group.visible = false; show('style'); wardrobe(); updateCamera(0, true); };
 $('openApp').onclick = () => { mode = 'app'; App.open(); micText(); show('app'); };
@@ -756,9 +737,13 @@ function frame(now) {
   requestAnimationFrame(frame);
   const raw = (now - last) / 1000 || 0, dt = Math.min(raw, .034); last = now;
   step(dt); updateCamera(dt); renderer.render(scene, camera);
+  Music.play(world.theme.id, mode, save.sound && !voicing);
   // Drop quality on devices that cannot keep up.
   if (raw < .2 && ++frames > 30) { slow = raw > .027 ? slow + 1 : Math.max(0, slow - .5); if (slow > 50) { slow = 0; if (pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - .5); resize(); } else if (sun.castShadow) sun.castShadow = false; } }
 }
+// Music stays off while the player records or listens back.
+let voicing = false; addEventListener('voicestart', () => { voicing = true; }); addEventListener('voiceend', () => { voicing = false; });
+Music.init(store);
 Homework.init({ store, reward: n => { save.coins += n; persist(); refresh(); sfx.good(); }, sfx: { good: () => sfx.good(), page: () => tone(800, .1, 'triangle') } });
 toStart(); updateCamera(0, true); requestAnimationFrame(frame);
 window.LUN = { step, get run() { return run; }, get world() { return world; }, get mode() { return mode; }, save };
