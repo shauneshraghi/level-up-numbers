@@ -513,7 +513,7 @@ function refresh() {
   $('startValue').textContent = fmt(startNumber()); $('startCost').textContent = '💵 ' + fmt(startCost()); $('incomeValue').textContent = 'x' + incomeRate().toFixed(1); $('incomeCost').textContent = '💵 ' + fmt(incomeCost());
   $('buyStart').classList.toggle('poor', save.coins < startCost()); $('buyIncome').classList.toggle('poor', save.coins < incomeCost());
   const all = COSTUMES.concat(ACCESSORIES).filter(i => i.at); $('styleCount').textContent = all.filter(unlocked).length + '/' + all.length;
-  $('swipeText').textContent = Homework.ready() ? 'SWIPE TO START' : 'TAP FOR HOMEWORK';
+  $('swipeText').textContent = Homework.ready() ? 'SWIPE TO START' : 'TAP TO POWER UP!';
   if (mode === 'start') $('fill').style.width = '0';
 }
 function begin() {

@@ -1,4 +1,5 @@
-/* Homework before each run. The words come from lessons.js (DTWLessons), copied unchanged from dig-through-worlds.
+/* Homework before each run. The words come from lessons.js (DTWLessons), copied unchanged from dig-through-worlds;
+   names.js gives its characters common kid names and leaves out its digging questions.
    A new level asks for a full set: QUESTIONS questions, the first a past-tense verb, or every STORY_EVERY-th set a
    social story. Trying a level again asks for one question. A story is only read, never quizzed. */
 const Homework = (() => {
@@ -35,7 +36,8 @@ function subjects(n) {
   return out;
 }
 function question(subj) {
-  const it = least(subj, L[LIST[subj]].filter(i => i.grade <= GRADE)); mark(subj, it);
+  const found = least(subj, L[LIST[subj]].filter(i => i.grade <= GRADE && Kids.everyday(i))); mark(subj, found);
+  const it = Kids.rename(found);
   if (it.opts) {
     return { subj, text: it.text, ask: it.ask || (it.skill === 'tense' ? 'Which word fits? Look for the time word.' : ASK[subj] || ''), answer: it.opts[0],
       opts: it.show || shuffle(it.opts.slice()), hint: o => (it.why && it.why[it.opts.indexOf(o)]) || it.tip || '' };
@@ -76,7 +78,7 @@ function askAll(kinds, done) {
   })();
 }
 function readStory(done) {
-  const s = least('story', L.stories), n = s.pages.length; let i = 0;
+  const s = Kids.story(least('story', L.stories)), n = s.pages.length; let i = 0;
   (function show() {
     dots(n, i + 1);
     const nav = [button(i === n - 1 ? 'DONE' : 'NEXT', 'big', () => { if (early()) return; sfx.page(); if (++i < n) show(); else { mark('story', s); done(); } })];

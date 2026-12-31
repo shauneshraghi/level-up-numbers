@@ -11,14 +11,14 @@ A mobile-friendly 3D number runner. Drag left and right (or use the arrow keys) 
 
 ## Homework before each run
 
-Each run is unlocked by a little speech and language homework (`homework.js`):
+Each run is unlocked by a little speech and language homework (`homework.js`). In the game it is called a power-up, never homework:
 
 - A new level asks three questions. The first is a past-tense verb; the others lean towards talking with friends and reading (what happens next), with feelings, WH questions, order of events, grammar, plurals and word meanings mixed in.
 - Every third new level is a social story to read instead. Stories are not quizzed.
 - Trying a level again asks one question.
 - A miss shows a hint and the same question stays. Nothing repeats until its list is used up.
 
-`lessons.js` is an unchanged copy of `js/lessons.js` from [dig-through-worlds](https://github.com/shauneshraghi/dig-through-worlds). Edit the words there and copy the file over. The set sizes and grade are constants at the top of `homework.js`.
+`lessons.js` is an unchanged copy of `js/lessons.js` from [dig-through-worlds](https://github.com/shauneshraghi/dig-through-worlds). Edit the words there and copy the file over. `names.js` swaps that game's characters for common kid names (edit the `BOYS` and `GIRLS` lists), skips questions about digging and rewords the digging lines in the stories. The set sizes and grade are constants at the top of `homework.js`.
 
 ## Play locally
 
