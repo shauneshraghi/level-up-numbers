@@ -61,6 +61,7 @@ const sfx = {
   smash() { tone(150, .2, 'square', .08, 0, .4); tone(SCALE[Math.min(run ? run.smashed : 0, 8)], .2, 'triangle', .12); },
   lose() { [440, 370, 311, 233].forEach((f, i) => tone(f, .28, 'triangle', .13, i * .16)); },
   win() { [523, 523, 523, 698, 880, 1047].forEach((f, i) => tone(f, .3, 'triangle', .13, i * .12)); },
+  toot() { tone(130, .16, 'sawtooth', .1, 0, .7); tone(95, .16, 'sawtooth', .1, .14, 1.3); tone(110, .34, 'sawtooth', .1, .28, .45); },
   fall() { tone(900, .8, 'sine', .12, 0, .15); }
 };
 const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) { /* unsupported */ } };
@@ -744,7 +745,7 @@ function frame(now) {
 // Music stays off while the player records or listens back.
 let voicing = false; addEventListener('voicestart', () => { voicing = true; }); addEventListener('voiceend', () => { voicing = false; });
 Music.init(store);
-Homework.init({ store, reward: n => { save.coins += n; persist(); refresh(); sfx.good(); }, sfx: { good: () => sfx.good(), page: () => tone(800, .1, 'triangle') } });
+Homework.init({ store, reward: n => { save.coins += n; persist(); refresh(); sfx.good(); }, sfx: { good: () => sfx.good(), toot: () => sfx.toot(), page: () => tone(800, .1, 'triangle') } });
 toStart(); updateCamera(0, true); requestAnimationFrame(frame);
 window.LUN = { step, get run() { return run; }, get world() { return world; }, get mode() { return mode; }, save };
 })();

@@ -14,8 +14,9 @@ A mobile-friendly 3D number runner. Drag left and right (or use the arrow keys) 
 Each run is unlocked by a little speech and language homework (`homework.js`). In the game it is called a power-up, never homework:
 
 - A new level asks three questions: a past-tense verb, a priority skill (explaining why, how words go together, parts of a story, keeping a chat going, asking for help, Plan B...) and one from any subject.
-- After a past-tense or explaining question, the game asks the player to say the sentence. Every other set also ends with a sentence for r, th, s or z. The player can record it and hear it back (`voice.js`). Up to three stars, worth cash, are for talking (spoke, whole sentence, clear voice), not for how a sound was made. The ⚙️ panel switches recording off. The recording stays on the device and is not kept.
-- Every third new level is a social story to read instead. Stories are not quizzed.
+- After a past-tense question, the game asks the player to say that one word. Every other set also ends with a word for r, th, s or z. The player can record it and hear it back (`voice.js`). A green screen, falling pictures and cash mean the microphone heard talking; the game cannot tell whether it was the right word or how a sound was made. The ⚙️ panel switches recording off. The recording stays on the device and is not kept.
+- Every third new level is a social story instead: a comic of four pictures on one screen. Stories are not quizzed.
+- Questions have 19 words or fewer, answers included (`MAX_WORDS` in `homework.js`), with pictures and a button that reads them aloud.
 - Trying a level again asks one question.
 - A miss shows a hint and the same question stays. Nothing repeats until its list is used up.
 
