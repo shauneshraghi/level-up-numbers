@@ -57,8 +57,19 @@ h2{font-size:36px}
 .answer:disabled{opacity:.4;border-color:#9ab;cursor:default}.answer.right{background:#63dd5c;border-color:#27a83a}
 .panel .big{color:#fff}#openApp{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 62px)}
 #appCode{width:100%;font:15px monospace;padding:8px;border:2px solid #9ab;border-radius:10px;resize:none;user-select:text;-webkit-user-select:text;touch-action:auto}#appNote:empty{display:none}.back{background:none;font-size:16px;color:#1c5fc4;padding:10px 20px}
+#hwPic{font-size:64px;line-height:1.1}#hwPic:empty,#hwText:empty,#hwTitle:empty,#hwStrip:empty,#hwDots:empty{display:none}
+#hwRead{border-radius:16px;background:#e8f4ff;color:#1c5fc4;font-size:16px;padding:8px 16px}
+.say #hwPic{font-size:96px}.say #hwText{font-size:clamp(44px,15vw,68px);line-height:1.1;font-weight:900}.say #hwAsk{font-size:24px;font-weight:900}
+.say.done{background:#d9ffd2;border-color:#27a83a}.say.done #hwPic{animation:pop .5s cubic-bezier(.2,1.8,.5,1)}.say.done #hwAsk{color:#13682a;font-size:30px}
+.say.quiet{background:#fff3c4;border-color:#ffb52e;animation:nope .3s}
+#hwStrip{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#hwStrip div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:128px;padding:10px 6px;border:3px solid #1b2b4d;border-radius:16px;background:#fff7d6}
+#hwStrip div:nth-child(2){background:#dff3ff}#hwStrip div:nth-child(3){background:#ffe3f1}#hwStrip div:nth-child(4){background:#ddffd8}
+#hwStrip b{font-size:42px;line-height:1.1}#hwStrip span{font-size:18px;line-height:1.2}
+.party{position:absolute;inset:0;overflow:hidden;pointer-events:none}.party i{position:absolute;top:-60px;font-style:normal;font-size:38px;animation:rain 1.8s ease-in both}
 #hwMeter{width:80%;height:16px;border-radius:9px;background:#cfdcec;overflow:hidden}#hwLevel{display:block;height:100%;width:0;background:#2ecb3c}
 #hwDots{display:flex;gap:8px}#hwDots i{width:12px;height:12px;border-radius:50%;background:#cfdcec}#hwDots i.on{background:#2ecb3c}
+@keyframes rain{to{transform:translateY(115vh) rotate(300deg)}}
 @keyframes pop{from{transform:scale(0) rotate(-12deg)}}
 @keyframes rise{from{transform:translateY(110%)}}
 @keyframes pulse{to{transform:scale(1.07)}}
@@ -67,3 +78,4 @@ h2{font-size:36px}
 @keyframes nope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes shout{0%{opacity:0;transform:scale(.2) rotate(-8deg)}18%{opacity:1;transform:scale(1.2) rotate(3deg)}30%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-50px)}}
 @media(max-height:600px){.screen{padding-top:58px}h1{font-size:34px}#hand{display:none}#swipe{margin-bottom:10px}#place{display:none}#grid{grid-template-columns:repeat(8,1fr)}#wardrobe{padding:8px}}
+@media(max-height:680px){#homework{padding-top:calc(env(safe-area-inset-top) + 60px);padding-bottom:calc(env(safe-area-inset-bottom) + 10px)}#homework .panel{padding:12px;gap:8px}#hwPic{font-size:48px}.say #hwPic{font-size:76px}#hwStrip div{min-height:104px;padding:6px 4px}#hwStrip b{font-size:34px}#hwStrip span{font-size:17px}#homework .big{padding:11px}}

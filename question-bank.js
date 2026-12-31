@@ -4115,15 +4115,192 @@ Object.keys(QB_MORE).forEach(function (k) {
   else DTWLessons[k] = DTWLessons[k].concat(QB_MORE[k]);
 });
 
+// Short questions with pictures and potty humour, for a child who is just starting to read: nineteen words or fewer, answers
+// included. Added to the lists by subject, but left out of dist/lessons.js, so dig-through-worlds does not get them.
+// The joke is never about a person's body, accident or feeling.
+// Row: [id, pic, text, ask, best, other, why other, other, why other]
+var QB_SILLY = (function () {
+  'use strict';
+  function rows(skill, list) {
+    return list.map(function (r) { return { id: 'qb-fun-' + skill + '-' + r[0], who: -1, grade: 1, skill: skill, pic: r[1], text: r[2], ask: r[3], opts: [r[4], r[5], r[7]], why: ['', r[6], r[8]] }; });
+  }
+  function verb(base, past, wrong, pic, text) { return { id: 'qb-fun-' + base, base: base, past: past, wrong: wrong, pic: pic, text: text, grade: 1 }; }
+
+  var verbs = [
+    verb('sit', 'sat', ['sitted', 'sits'], '🐸🚽', 'Yesterday a frog ___ on the potty.'),
+    verb('run', 'ran', ['runned', 'runs'], '💩🏃', 'Yesterday the poop ___ away!'),
+    verb('blow', 'blew', ['blowed', 'blows'], '🐘🤧', 'Last night the elephant ___ his nose.'),
+    verb('fall', 'fell', ['falled', 'falls'], '🤡👖', 'Yesterday the clown\'s pants ___ down!'),
+    verb('eat', 'ate', ['eated', 'eats'], '🐐🩲', 'Yesterday the goat ___ my underwear.'),
+    verb('steal', 'stole', ['stealed', 'steals'], '🦝🧻', 'Last night a raccoon ___ the toilet paper.'),
+    verb('hear', 'heard', ['heared', 'hears'], '👂💨', 'Last night Dad ___ a giant fart.'),
+    verb('find', 'found', ['finded', 'finds'], '🦕💩', 'Yesterday Mom ___ dino poop.'),
+    verb('hide', 'hid', ['hided', 'hides'], '🐱🚽', 'Yesterday the cat ___ behind the toilet.'),
+    verb('wear', 'wore', ['weared', 'wears'], '🐵🩲', 'Yesterday the monkey ___ underpants on his head.'),
+    verb('break', 'broke', ['breaked', 'breaks'], '🦏🚽', 'Last night the rhino ___ the potty.'),
+    verb('make', 'made', ['maked', 'makes'], '🐮💩', 'Yesterday the cow ___ a big poop.')
+  ];
+  var because = rows('because', [
+    ['stink', '🦨💨', 'The skunk sprayed.', 'Why run?', '🤢 Because it stinks', '🐾 Because skunks walk', 'What does your nose say?', '🎩 Because of hats', 'Look for the stinky one!'],
+    ['wiggle', '🐻🕺', 'Bear wiggles and hops.', 'Why?', '🚽 Because he needs to go', '🐻 Because he is a bear', 'Bears can stand still too.', '🍞 Because of bread', 'What does a wiggle dance mean?'],
+    ['nopaper', '🐷🚽', 'Pig yells, "Help!"', 'Why?', '🧻 Because the paper ran out', '🐷 Because pigs are pink', 'Pink is not a reason to yell.', '🎃 Because of pumpkins', 'What does Pig need in there?'],
+    ['hold', '🐶👃🚪', 'Dog left the bathroom fast.', 'Why?', '💨 Because it smelled', '🐶 Because he is a dog', 'Dogs can walk slowly too.', '🥕 Because of carrots', 'What did his nose find?']
+  ]);
+  var clue = rows('clue', [
+    ['cow', '🐾❓', 'A cow was here!', 'How do you know?', '💩 I see poop', '🌳 I see a tree', 'Trees do not come from cows.', '☁️ I see a cloud', 'What did the cow leave?'],
+    ['goat', '🩲🕳️', 'Goat ate my underpants!', 'How do you know?', '🐐 He is chewing them', '🌞 It is sunny', 'Look at the mouth of the goat.', '🚪 A door is shut', 'What is the goat doing?'],
+    ['toot', '💨🐘', 'Elephant tooted!', 'How do you know?', '👃 I smell it', '👞 I see a shoe', 'Shoes do not toot.', '🌈 I see a rainbow', 'What does your nose say?']
+  ]);
+  var together = rows('together', [
+    ['paper', '🚽🧻', 'potty and paper', 'How do they go together?', '🧻 Paper wipes', '🍕 You eat both', 'Yuck! Not for eating!', '🎵 Both sing', 'What is the paper for?'],
+    ['soap', '🧼✋', 'soap and hands', 'How do they go together?', '🫧 Soap cleans hands', '👟 Both are shoes', 'Where do shoes go?', '🚗 Both drive', 'What do you do after the potty?'],
+    ['baby', '👶🩲', 'baby and diaper', 'How do they go together?', '👶 A baby wears it', '🍽️ A baby eats it', 'Yuck! Where does a diaper go?', '🐟 Both swim', 'Where does a diaper go?']
+  ]);
+  var story = rows('storyparts', [
+    ['problem', '🐷🚽', 'Pig sat. No paper! Duck gave him some.', 'What was the problem?', '🧻 No paper', '🦆 Duck helped', 'That was the fix.', '🐷 Pig sat', 'What was missing?'],
+    ['fix', '🐶💩', 'Dog stepped in poop. He washed.', 'What was the fix?', '🧼 He washed', '💩 He stepped in it', 'That was the problem!', '🐶 A dog', 'What did he do next?'],
+    ['end', '🐻🚽', 'Bear ran. He made it!', 'How did it end?', '🎉 He made it', '🐻 A bear', 'That tells who.', '🕺 He had to go', 'That was the start.']
+  ]);
+  var next = rows('next', [
+    ['flush', '💩🚽', 'You went potty.', 'What is next?', '🌀 Flush', '🍕 Eat pizza', 'Something first! It is loud and swirly.', '🛏️ Go to bed', 'Look in the toilet!'],
+    ['wash', '🚽🌀', 'You flushed.', 'What is next?', '🧼 Wash hands', '🥪 Eat lunch', 'With germy hands? Yuck!', '👟 Tie shoes', 'What about the germs?']
+  ]);
+  var big = rows('bigidea', [
+    ['toot', '🐘💨🐭💨', 'Elephants toot. Mice toot. Kings toot.', 'What is the big idea?', '💨 Everybody toots', '🐭 Mice are small', 'The story is about toots!', '👑 Kings sit', 'What do they all do?'],
+    ['poop', '🐰💩🐮💩', 'Rabbit poop: tiny. Cow poop: huge.', 'What is the big idea?', '💩 Poops are different', '🐮 Moo', 'What are both about?', '🥕 Rabbits hop', 'What are both about?'],
+    ['undies', '🦸🩲👑🩲', 'Heroes wear underwear. Queens wear underwear.', 'What is the big idea?', '🩲 Everybody wears underwear', '👑 Queens rule', 'What are they all wearing?', '🦸 Heroes fly', 'What are they all wearing?']
+  ]);
+  var predict = rows('predict', [
+    ['beans', '🐻🫘', 'Bear ate ten cans of beans.', 'What happens next?', '💨 A big toot', '❄️ It snows', 'Think about his tummy!', '🐟 He is a fish', 'Beans do something funny.'],
+    ['balloon', '🎈', 'You let go of a full balloon.', 'What happens next?', '💨 Pffft! It zooms', '😴 It sleeps', 'What does the air do?', '🍎 It is an apple', 'What does the air do?'],
+    ['seat', '🐱💦', 'Cat walks on a wet potty seat.', 'What happens next?', '💦 Splash!', '📖 Cat reads', 'Wet seats are slippery!', '🚗 Cat drives', 'Wet seats are slippery!']
+  ]);
+  var follow = rows('followup', [
+    ['dog', '🐶🩲', 'Friend: "My dog ate my underwear!"', 'What can you say?', '😂 "Then what happened?"', '🚪 "Bye"', 'Your friend has a funny story!', '🥕 "Carrots"', 'Ask about the dog!'],
+    ['swim', '🏊', 'Friend: "I went swimming!"', 'What can you say?', '🥶 "Was it cold?"', '🚂 "I like trains"', 'Stay with swimming first.', '🤐 Nothing', 'Ask about the pool!'],
+    ['burp', '🥤😮', 'Friend: "I burped so loud!"', 'What can you say?', '😂 "How loud?"', '🧦 "I have socks"', 'Stay with the burp first.', '🚪 "Bye"', 'Ask about the burp!']
+  ]);
+  var start = rows('start', [
+    ['hi', '🧒👋', 'You see a friend.', 'What is first?', '👋 "Hi!"', '💩 "Poop!"', 'Funny! But say hi first.', '🏃 Run away', 'How do you start?'],
+    ['play', '🧒🛝', 'You want to play.', 'What can you say?', '🙋 "Want to play?"', '🤐 Nothing', 'They cannot hear a thought.', '🐮 "Moo"', 'Funny! Now use words.'],
+    ['joke', '😂💩', 'You know a poop joke.', 'What is first?', '👂 "Want a joke?"', '📣 Yell "Poop!"', 'That is only the end!', '🛏️ Go to bed', 'Ask your friend first.']
+  ]);
+  var work = rows('hardwork', [
+    ['big', '📚😩', 'So much work!', 'What can you do?', '1️⃣ Do one bit', '🗑️ Eat the paper', 'Paper is not a snack!', '🙈 Hide', 'Work can still see you! Start small.'],
+    ['gotta', '🚽🕺', 'You need to go in class.', 'What can you do?', '🙋 Ask to go', '🤐 Hold it', 'Ouch! Asking is okay.', '🛏️ Go to bed', 'Who can you ask?'],
+    ['stuck', '✏️🤔', 'You are stuck.', 'What can you say?', '🙋 "Help, please"', '💨 "Pffft"', 'Ha! Now ask for help.', '😡 "Bad paper!"', 'The paper is sorry. Who can help?']
+  ]);
+  var planb = rows('planb', [
+    ['potty', '🚽🔒', 'The potty is busy!', 'What is Plan B?', '🚪 Find another one', '🪴 Use a plant', 'Ha! The plant says no thanks.', '😡 Kick the door', 'Is there another bathroom?'],
+    ['marker', '🖍️❌', 'No brown for your poop picture!', 'What is Plan B?', '💜 Purple poop!', '😭 Never draw', 'You can still draw!', '🍽️ Eat crayons', 'Try another color!'],
+    ['socks', '🧦💩', 'Your socks fell in poop!', 'What is Plan B?', '🧦 Clean socks', '👃 Wear them', 'Pee-yew! Is there another pair?', '😭 Cry all day', 'Is there another pair?']
+  ]);
+  var solve = rows('solve', [
+    ['cut', '🧍🧍🚽', 'A kid cuts in line.', 'What can you do?', '💬 "I was next"', '✋ Push', 'Pushing hurts. Use words.', '💨 Toot on him', 'Ha! Words work better.'],
+    ['stop', '🧒🛑', 'You tickle. Friend says, "Stop!"', 'What can you do?', '🛑 Stop', '👐 Tickle more', 'Stop means stop.', '🥾 Tickle feet', 'Stop means feet too!'],
+    ['grab', '🧸✋', 'A kid grabs your toy.', 'What can you do?', '💬 "Please give it back"', '🦷 Bite', 'Biting hurts. Use words.', '💩 Throw poop', 'Yuck! Use words.']
+  ]);
+  var repair = rows('repair', [
+    ['what', '🙉💬', 'You did not hear.', 'What can you say?', '👂 "What did you say?"', '🐔 "Bok bok"', 'Funny! Then ask again.', '🚪 "Bye"', 'How can you hear it again?'],
+    ['mixup', '🧒❓', 'You said "boat." Friend heard "goat."', 'What now?', '💬 Say it again', '🐐 Be a goat', 'Baa! But help your friend.', '😡 Yell', 'Slow and clear helps.'],
+    ['confused', '😕', 'Friend looks confused.', 'What can you do?', '🔁 Say it another way', '📣 Yell it', 'Loud is not clear.', '🚽 Flush it', 'Try new words.']
+  ]);
+  var topic = rows('topic', [
+    ['pizza', '🍕💬', 'Friends talk about pizza.', 'What fits?', '🍕 "I like cheese"', '💩 "Poop!"', 'Funny! But not with pizza.', '🚂 "Trains go"', 'What are they talking about?'],
+    ['dogs', '🐶💬', 'Friends talk about dogs.', 'What fits?', '🐕 "My dog snores"', '🥛 "Milk is white"', 'Stay with dogs.', '🧦 "I have socks"', 'What are they talking about?'],
+    ['potty', '🚽😂', 'Friends tell potty jokes.', 'What fits?', '💨 "I know a toot joke"', '✏️ "Pencils"', 'Stay with the jokes!', '🌧️ "It may rain"', 'What are they laughing about?']
+  ]);
+  var no = rows('no', [
+    ['turn', '🚲🙅', 'Friend says, "Not now."', 'What can you say?', '👌 "Okay. Later?"', '✋ Grab it', 'Grabbing makes friends upset.', '💨 Toot on it', 'Ha! What about later?'],
+    ['candy', '🍬🙅', 'Mom says no candy.', 'What can you say?', '👌 "Okay, Mom"', '😱 Scream', 'Take a breath first.', '🩲 Hide it in underwear', 'Ha! Sticky! Try okay.'],
+    ['hug', '🤗🙅', 'Friend wants no hug.', 'What can you do?', '👋 Wave', '🤗 Hug anyway', 'No means no.', '😡 Yell', 'How else can you say hi?']
+  ]);
+  var join = rows('join', [
+    ['tag', '🏃🏃', 'Kids play tag.', 'What can you say?', '🙋 "Can I play?"', '✋ Push in', 'Pushing hurts. Use words.', '🤐 Nothing', 'They cannot tell. Ask!'],
+    ['blocks', '🧱🧒', 'Kids build a big potty.', 'What can you say?', '🙋 "Can I help?"', '👟 Kick it', 'Oh no, the potty!', '😴 "I sleep"', 'How can you join?'],
+    ['wait', '⚽🧒', 'The game is busy.', 'What is first?', '👀 Watch and wait', '⚽ Take the ball', 'They need that ball!', '📣 Scream', 'Is there a pause soon?']
+  ]);
+  var emotion = rows('emotion', [
+    ['locked', '🧒🚽🔒', 'The door is stuck!', 'How might the kid feel?', '😨 Scared', '😴 Sleepy', 'Could you sleep in there?', '🥳 Party time', 'Is being stuck fun?'],
+    ['made', '👶🚽🎉', 'First time on the potty!', 'How might the kid feel?', '😎 Proud', '😠 Mad', 'Everybody claps!', '🥶 Cold', 'Everybody claps!'],
+    ['joke', '😂💩', 'Everyone laughs at your poop joke.', 'How might you feel?', '😄 Happy', '😢 Sad', 'Look at all the laughing!', '😨 Scared', 'Look at all the laughing!'],
+    ['ice', '🍦🐶', 'Dog ate your ice cream.', 'How might you feel?', '😢 Sad', '😎 Proud', 'Is there any left for you?', '😴 Sleepy', 'Is there any left for you?'],
+    ['spider', '🕷️🚽', 'A spider sits on the potty!', 'How might you feel?', '😨 Scared', '😴 Sleepy', 'Eek! Could you sleep?', '🍕 Hungry', 'Eek! What a surprise!']
+  ]);
+  var stories = [
+    { id: 'qb-toot', who: 0, title: 'Everybody toots', pages: ['Sometimes I toot. It is air coming out of my body.', 'Everybody toots, even kings.', 'I can say, "Excuse me."', 'Then I can go back to what I was doing.'] },
+    { id: 'qb-gottago', who: 2, title: 'I gotta go!', pages: ['Sometimes I am playing, and my body feels wiggly. That can mean I need the bathroom.', 'I can stop my game.', 'I can go to the bathroom right away.', 'My game will wait for me.'] },
+    { id: 'qb-wash', who: 5, title: 'Bye, germs!', pages: ['After I use the bathroom, I flush.', 'There may be germs on my hands. They are too small to see.', 'I can wash with soap and water.', 'Clean hands help people stay well.'] },
+    { id: 'qb-knock', who: 1, title: 'Knock, knock!', pages: ['Sometimes the bathroom door is shut.', 'I can knock and ask, "Is anyone in there?"', 'If someone says yes, they want to be alone.', 'I can wait for my turn.'] }
+  ];
+  return { verbs: verbs, wh: because.concat(clue), vocab: together, seq: story.concat(next), read: big.concat(predict), talk: follow.concat(start, work, planb, solve, repair, topic, no, join), feel: emotion, stories: stories };
+})();
+Object.keys(QB_SILLY).forEach(function (k) { DTWLessons[k] = DTWLessons[k].concat(QB_SILLY[k]); });
+
+// Every story again as a comic: four pictures on one screen, six words or fewer each, for a child who is just starting to
+// read. Keyed by story id. First person, kind and true, with a silly bit where it does not laugh at a feeling.
+var QB_COMICS = {
+  lose: [['🎲😢', 'I lost. I feel sad.'], ['😮‍💨', 'Big breath.'], ['🤝', '"Good game!"'], ['🎲😄', 'We play again!']],
+  plans: [['🛝☔', 'Rain! No park.'], ['😟', 'I feel upset. That is okay.'], ['🙋', '"What is the new plan?"'], ['🏰🛋️', 'A couch fort! Ha!']],
+  wait: [['🛝🧍🧍', 'It is not my turn yet.'], ['🐌', 'Waiting feels slow.'], ['🔢🎵', 'I count. I hum.'], ['🛝🎉', 'My turn! Whee!']],
+  loud: [['🔔💥', 'Too loud!'], ['🙉', 'I cover my ears.'], ['🙋', '"It is too loud."'], ['🤫😌', 'A quiet spot. Ahh.']],
+  askplay: [['👀⚽', 'They play. I want to play!'], ['🚶', 'I walk over.'], ['🙋', '"Can I play too?"'], ['⚽😄', 'Yes? Play! No? Ask later.']],
+  no: [['🧸🙅', 'My friend says no.'], ['😞', 'I feel sad. It will pass.'], ['👌', '"Okay. Maybe later?"'], ['🖍️😄', 'I play something else.']],
+  mistake: [['🥛💦', 'Oops! I spilled.'], ['🧑‍🏫🥛💦', 'Grown-ups spill too!'], ['🧽', 'I help clean up.'], ['🧠💪', 'Oops helps my brain grow.']],
+  angry: [['😡🔥', 'I feel mad!'], ['🎈😮‍💨', 'Three big balloon breaths.'], ['✊🍜', 'Squeeze. Now floppy noodle hands!'], ['😌💬', 'Now I can talk.']],
+  newteacher: [['🏫❓', 'My teacher is away.'], ['👋🧑‍🏫', 'Hello, new teacher!'], ['📋', 'Some things are different. Okay!'], ['🔙😄', 'My teacher comes back soon.']],
+  share: [['🚗✨', 'My special car!'], ['🙋', 'My friend wants to see.'], ['🤲', '"Please be gentle."'], ['😄😄', 'We both have fun.']],
+  hello: [['👀🧒', 'I see my friend.'], ['👋', 'I wave. "Hi!"'], ['🙉❓', 'No answer? Try again.'], ['😄👋', '"Hi!" Now we both smile.']],
+  expected: [['📖🧑‍🏫', 'Story time at school.'], ['👀', 'What are the others doing?'], ['🧘👂', 'They sit. I sit too.'], ['🙋', 'Not sure? I ask.']],
+  sadfriend: [['😢', 'My friend looks sad.'], ['💬', '"Are you okay?"'], ['🧒🧒', 'I sit close.'], ['🧑‍🏫💛', 'A grown-up can help too.']],
+  bigsmall: [['🖍️💔', 'Broken crayon? Small problem.'], ['🩹', 'Scraped knee? Medium problem.'], ['🔥🚒', 'Fire? Big! Get a grown-up!'], ['🤏😮‍💨', 'Small one? Breathe. Try again.']],
+  askbreak: [['🤯', 'Too much! I feel wiggly.'], ['🙋', '"I need a break, please."'], ['💧🛋️', 'Water. Rest. Breathe.'], ['🔋😄', 'All charged up!']],
+  firedrill: [['🔔', 'Ring! It is just practice.'], ['🧍🧍🧍', 'We line up.'], ['🚶🚪', 'We walk outside.'], ['🔕🏫', 'All done. Back inside!']],
+  newfood: [['🥦👽', 'New food! It looks strange.'], ['🤏👅', 'One tiny bite.'], ['😋🙂', 'Yum? Or not? Both okay.'], ['💪', 'I was brave!']],
+  space: [['🫧🧒', 'I have a space bubble.'], ['🧒🧒😬', 'Too close!'], ['🔙👣', 'I step back.'], ['🫧😄🫧', 'Room for both bubbles!']],
+  'qb-start': [['📚😩', 'So much work!'], ['🍕', 'One small slice first.'], ['🙋', 'Stuck? "Help, please."'], ['✅🎉', 'Bit by bit. Done!']],
+  'qb-myside': [['🧑‍🏫❓', '"What happened?"'], ['⏳', '"I need a minute."'], ['1️⃣➡️2️⃣', 'What came first? What next?'], ['💬👍', 'Now they understand me.']],
+  'qb-chat': [['🏊💬', '"I went swimming!"'], ['🤔', 'My turn to talk.'], ['🥶❓', '"Was it cold?"'], ['💬⚽💬', 'Back and forth, like a ball!']],
+  'qb-planb': [['🅰️💥', 'Plan A broke!'], ['😣', 'I feel stuck. That is okay.'], ['💡', 'Hmm. What else works?'], ['🅱️🎉', 'Plan B! Hooray!']],
+  'qb-hands': [['👀🧒', 'I want my friend to look.'], ['✋🚫', 'I do not push or grab.'], ['💬', '"Hey! Want to play?"'], ['🧒😄🧒', 'Words work!']],
+  'qb-silly': [['💩😂', 'I know a poop joke!'], ['📚🤫', 'Quiet time? I save it.'], ['🛝📣', 'Play time? I tell it!'], ['😂😂', 'We all laugh.']],
+  'qb-toot': [['💨😳', 'Pffft! I tooted.'], ['👑💨', 'Everybody toots. Even kings!'], ['💬', '"Excuse me!"'], ['😂👍', 'All done. Back to play!']],
+  'qb-gottago': [['🎮🕺', 'Wiggle, wiggle. I gotta go!'], ['⏸️', 'I stop my game.'], ['🏃🚽', 'Zoom to the potty!'], ['🎮😌', 'Ahh! My game waited.']],
+  'qb-wash': [['🚽✅', 'I went potty. Flush!'], ['🦠🕺', 'Germs dance on my hands!'], ['🧼🫧', 'Soap! Bye, germs!'], ['✋✨', 'Clean hands. High five!']],
+  'qb-knock': [['🚪🚽', 'The bathroom door is shut.'], ['✊💬', 'Knock, knock! "Anyone in there?"'], ['💩💬', '"Yes! I am pooping!"'], ['🧍😂', 'I wait. No peeking!']]
+};
+
+/* A picture for a word, so a question can be understood with less reading.
+   Pics.of(text): up to three emoji for the words in it. Pics.each(options): one each, or none at all unless every option
+   has its own. Pics.count(text): how many words there are to read. */
+const Pics = (() => {
+'use strict';
+const WORDS = {};
+('go went walk 🚶|run ran race 🏃|eat ate 🍽️|drink drank 🥤|sleep slept bed 🛏️|swim swam pool 🏊|sing sang song 🎤|draw drew crayon 🖍️|write wrote pencil ✏️|read book books 📖|throw threw ball ⚽|think thought 🤔|win won 🏆|' +
+'grow grew plant tree 🌳|speak spoke talk said 💬|cut ✂️|hurt knee 🩹|shut door 🚪|give gave gift 🎁|buy bought shop 🛒|drive drove car 🚗|ride rode bike 🚲|fly flew bird 🐦|build built 🧱|sweep broom 🧹|' +
+'dog 🐶|cat 🐱|fish 🐟|frog 🐸|goat 🐐|cow 🐮|pig 🐷|duck 🦆|horse 🐴|lion 🦁|bear 🐻|bee 🐝|mouse 🐭|whale 🐋|bat 🦇|elephant 🐘|monkey 🐵|raccoon 🦝|rabbit 🐰|snake 🐍|dino 🦕|' +
+'apple 🍎|banana 🍌|bread 🍞|cake 🎂|cookie cookies 🍪|milk 🥛|pizza 🍕|beans 🫘|dinner 🍲|breakfast 🥣|pie pies 🥧|carrot 🥕|egg 🥚|cheese 🧀|' +
+'sun sunny ☀️|rain rainy ☔|snow ⛄|ice 🧊|night 🌙|star ⭐|fire 🔥|water 💧|flower 🌸|leaf leaves 🍃|house home 🏠|school 🏫|museum 🏛️|bus 🚌|plane ✈️|boat ⛵|train 🚂|' +
+'hat 🎩|sock socks 🧦|shoe shoes 👟|shirt 👕|pants 👖|coat 🧥|underwear underpants 🩲|bag backpack 🎒|chair 🪑|cup ☕|spoon 🥄|key 🔑|clock ⏰|phone 📱|toy 🧸|puzzle 🧩|kite 🪁|drum 🥁|' +
+'happy glad 😄|sad 😢|angry mad 😠|scared 😨|tired sleepy 😴|sick 🤒|surprised 😮|proud 😎|hot 🥵|cold 🥶|baby 👶|doctor 🩺|teacher 🧑‍🏫|party 🎉|' +
+'potty toilet 🚽|poop 💩|fart 💨|foot feet 🦶|tooth teeth 🦷|nose 👃|hand hands ✋|ear ears 👂|eye eyes 👀|bath 🛁|soap 🧼').split('|').forEach(row => { const w = row.split(' '), pic = w.pop(); w.forEach(x => { WORDS[x] = pic; }); });
+const words = t => t.toLowerCase().match(/[\p{L}\d][\p{L}\d'’-]*/gu) || [];
+const find = t => [...new Set(words(t).map(w => Object.hasOwn(WORDS, w) ? WORDS[w] : '').filter(Boolean))];
+const of = t => find(t).slice(0, 3).join('');
+function each(opts) { const p = opts.map(o => find(o)[0] || ''); return p.every(Boolean) && new Set(p).size === p.length ? p : opts.map(() => ''); }
+return { of, each, count: t => words(t).length };
+})();
+
 // Sentences to say out loud, each full of one speech sound that comes late for many children. key: the words to say with care.
+// word and pic: just one of them with a picture, for a child who is not ready for the whole sentence.
 var QB_SOUNDS = (function () {
   'use strict';
-  function rows(sound, list) { return list.map(function (r, i) { return { id: sound + '-' + (i + 1), sound: sound, key: r[0], text: r[1] }; }); }
+  function rows(sound, list) { return list.map(function (r, i) { return { id: sound + '-' + (i + 1), sound: sound, key: r[0], text: r[1], word: r[2], pic: r[3] }; }); }
   return [].concat(
-    rows('r', [['red rabbit ran', 'The red rabbit ran.'], ['rides road', 'She rides down the road.'], ['rain roof', 'I hear rain on the roof.'], ['robot room', 'The robot is in my room.'], ['read rocket', 'I read about a rocket.'], ['ring rolled', 'The ring rolled away.'], ['right rope', 'Hold the rope on the right.'], ['race river', 'We race to the river.']]),
-    rows('th', [['mouth teeth', 'My teeth are in my mouth.'], ['bath', 'I take a bath at night.'], ['three things', 'I see three things.'], ['thumb', 'I hurt my thumb.'], ['brother', 'He has a big brother.'], ['mother father', 'Ask your mother or your father.'], ['this that', 'I want this, not that.'], ['feather', 'The feather is soft.']]),
-    rows('s', [['sun sea', 'The sun is over the sea.'], ['sock soft', 'My sock is soft.'], ['sister sings', 'My sister sings.'], ['bus house', 'The bus is by the house.'], ['soup sandwich', 'I had soup and a sandwich.'], ['seven seeds', 'I have seven seeds.'], ['mouse ice', 'A mouse sat on the ice.'], ['sand summer', 'We dig in the sand in summer.']]),
-    rows('z', [['zoo zebra', 'I saw a zebra at the zoo.'], ['zip', 'Zip up your coat.'], ['bees buzz', 'The bees buzz.'], ['nose', 'My nose is cold.'], ['cheese please', 'More cheese, please.'], ['zero', 'I have zero cookies.'], ['music', 'The music is loud.'], ['puzzle', 'This puzzle is easy.']]));
+    rows('r', [['red rabbit ran', 'The red rabbit ran.', 'rabbit', '🐰'], ['rides road', 'She rides down the road.', 'road', '🛣️'], ['rain roof', 'I hear rain on the roof.', 'roof', '🏠'], ['robot room', 'The robot is in my room.', 'robot', '🤖'], ['read rocket', 'I read about a rocket.', 'rocket', '🚀'], ['ring rolled', 'The ring rolled away.', 'ring', '💍'], ['right rope', 'Hold the rope on the right.', 'rope', '🪢'], ['race river', 'We race to the river.', 'river', '🏞️'], ['rhino', 'The rhino is on the potty.', 'rhino', '🦏🚽']]),
+    rows('th', [['mouth teeth', 'My teeth are in my mouth.', 'teeth', '🦷'], ['bath', 'I take a bath at night.', 'bath', '🛁'], ['three things', 'I see three things.', 'three', '3️⃣'], ['thumb', 'I hurt my thumb.', 'thumb', '👍'], ['brother', 'He has a big brother.', 'brother', '👦'], ['mother father', 'Ask your mother or your father.', 'mother', '👩'], ['this that', 'I want this, not that.', 'that', '👉'], ['feather', 'The feather is soft.', 'feather', '🪶'], ['bathroom', 'I run to the bathroom.', 'bathroom', '🏃🚽']]),
+    rows('s', [['sun sea', 'The sun is over the sea.', 'sun', '☀️'], ['sock soft', 'My sock is soft.', 'sock', '🧦'], ['sister sings', 'My sister sings.', 'sister', '👧'], ['bus house', 'The bus is by the house.', 'bus', '🚌'], ['soup sandwich', 'I had soup and a sandwich.', 'soup', '🍲'], ['seven seeds', 'I have seven seeds.', 'seven', '7️⃣'], ['mouse ice', 'A mouse sat on the ice.', 'mouse', '🐭'], ['sand summer', 'We dig in the sand in summer.', 'sand', '🏖️'], ['stinky socks', 'Those socks are stinky.', 'stinky', '🧦💨']]),
+    rows('z', [['zoo zebra', 'I saw a zebra at the zoo.', 'zebra', '🦓'], ['zip', 'Zip up your coat.', 'zip', '🧥'], ['bees buzz', 'The bees buzz.', 'buzz', '🐝'], ['nose', 'My nose is cold.', 'nose', '👃'], ['cheese please', 'More cheese, please.', 'cheese', '🧀'], ['zero', 'I have zero cookies.', 'zero', '0️⃣'], ['music', 'The music is loud.', 'music', '🎵'], ['puzzle', 'This puzzle is easy.', 'puzzle', '🧩'], ['fuzzy', 'The fuzzy bear burped.', 'fuzzy', '🐻💨']]));
 })();
 
 /* Turns the digging game's lessons into everyday ones: its characters get common kid names, its settings are left out.
@@ -4136,7 +4313,7 @@ const GIRLS = ['Emma', 'Olivia', 'Sophia', 'Amelia', 'Charlotte', 'Ella', 'Lucy'
 const CAST = { Nim: BOYS, Baron: BOYS, Jon: BOYS, Grog: BOYS, Hale: GIRLS, Wren: GIRLS, Nova: GIRLS };
 const CAST_WORD = new RegExp('\\b(' + Object.keys(CAST).join('|') + ')\\b', 'g');
 // Questions with these words only make sense in the digging game.
-const GAME = /\b(pits?|dig\w*|dug|chests?|pick(axes?)?|ore|iron|coal|rattle\w*|relics?|plaza|moon\w*|rockets?|alien|glorp\w*|merman|toot\w*|layers?|gems?|crystals?|miners?|fossils?|bones?|skeletons?|lamp|ladder|caves?|crew|jungle|vines?|shells?|sea turtles?|antenna\w*|blocks?|pebbles?|own tail|webs|lives in the sea|for a brother)\b/i;
+const GAME = /\b(pits?|dig\w*|dug|chests?|pick(axes?)?|ore|iron|coal|rattle\w*|relics?|plaza|moon\w*|rockets?|alien|glorp\w*|merman|layers?|gems?|crystals?|miners?|fossils?|bones?|skeletons?|lamp|ladder|caves?|crew|jungle|vines?|shells?|sea turtles?|antenna\w*|blocks?|pebbles?|own tail|I am shy|webs|lives in the sea|for a brother)\b/i;
 // The same for story lines, reworded so that every story can be kept.
 const STORY_LINES = [
   ['cards and chest puzzles', 'cards and board games'],
@@ -4151,7 +4328,6 @@ const STORY_LINES = [
   ['a new crew member is like', 'a new teacher is like'],
   ['My shiny crystal is', 'My favorite toy car is'],
   ['Grog has a special pebble.', 'Grog has a special rock.'],
-  ['Baron does, especially when he toots!', 'Baron does too.'],
   ['school or the pit gets', 'school or a party gets'],
   ['the jungle has fruits that look very strange', 'some fruits look very strange']
 ];
@@ -4180,26 +4356,28 @@ return { BOYS, GIRLS, STORY_LINES, GAME, everyday, rename, story };
 })();
 
 /* The picker: what to ask next, with nothing repeated until its list is used up.
-   const bank = QuestionBank.create({ load, save, everyday, grade });
+   const bank = QuestionBank.create({ load, save, everyday, grade, maxWords });
      load()/save(seen)  the game's own storage for { 'verb:go': timesShown }. Ids never change, so progress survives updates.
      everyday           true: common kid names, no digging questions. false: the digging game's cast and settings.
-   bank.question('talk') or bank.question(QuestionBank.PRIORITY) -> { id, subj, skill, text, ask, answer, opts, say, hint(o) }
-   bank.sound(['r', 'th']) -> { id, sound, key, text }, a sentence to say out loud (see voice.js).
-   bank.story() -> { id, title, pages }; call bank.mark('story', story) once it has been read. */
+     maxWords           leave out questions with more words than this to read (question and answers together).
+   bank.question('talk') or bank.question(QuestionBank.PRIORITY) -> { id, subj, skill, text, ask, answer, opts, say, word, pic, optPics, hint(o) }
+     word: the one word to say out loud, or ''. pic: emoji for the question. optPics: one per answer, all '' when not every answer has its own.
+   bank.sound(['r', 'th']) -> { id, sound, key, text, word, pic }, a sentence, or just its word, to say out loud (see voice.js).
+   bank.story() -> { id, title, pages, panels }, panels being the same story as a comic, four [emoji, few words]; call bank.mark('story', story) once it has been read. */
 const QuestionBank = (() => {
 'use strict';
 const LIST = { verb: 'verbs', plural: 'plurals', grammar: 'grammar', talk: 'talk', feel: 'feel', read: 'read', wh: 'wh', seq: 'seq', vocab: 'vocab' };
 const SUBJECTS = Object.keys(LIST);
-const ASK = { verb: 'Which word fits? It already happened.', plural: 'Which word means more than one?', grammar: 'Which word fits?' };
+const ASK = { verb: 'Which word fits?', plural: 'More than one?', grammar: 'Which word fits?' };
 // Skills worth extra practice: explaining, how words connect, telling a story, conversation, getting unstuck.
 const PRIORITY = ['because', 'clue', 'together', 'bigidea', 'storyparts', 'followup', 'start', 'hardwork', 'planb', 'solve', 'repair', 'topic', 'no', 'join'];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-function create({ load = () => ({}), save = () => {}, everyday = true, grade = 1 } = {}) {
+function create({ load = () => ({}), save = () => {}, everyday = true, grade = 1, maxWords = Infinity } = {}) {
   const seen = Object.assign({}, load());
   const mark = (kind, it) => { const k = kind + ':' + it.id; seen[k] = (seen[k] || 0) + 1; save(seen); };
-  const list = s => DTWLessons[LIST[s]].filter(i => i.grade <= grade && (!everyday || Kids.everyday(i))).map(it => ({ s, it }));
+  const list = s => DTWLessons[LIST[s]].filter(i => i.grade <= grade && (!everyday || Kids.everyday(i)) && Pics.count([i.text, i.ask || ''].concat(i.opts || []).join(' ')) <= maxWords).map(it => ({ s, it }));
   function least(entries) {
     const n = e => seen[e.s + ':' + e.it.id] || 0, lo = Math.min(...entries.map(n));
     return pick(entries.filter(e => n(e) === lo));
@@ -4220,9 +4398,14 @@ function create({ load = () => ({}), save = () => {}, everyday = true, grade = 1
     }
     // Sentences worth saying out loud: past tense, and whole answers to why and how.
     q.say = subj === 'verb' ? q.text.replace('___', q.answer).split(/(?<=[.!?]) /).pop() : ['because', 'clue', 'together', 'followup', 'hardwork'].includes(q.skill) && !q.answer.startsWith('(') ? q.answer : '';
+    q.word = subj === 'verb' && !/\s/.test(q.answer) ? q.answer : '';
+    q.optPics = Pics.each(q.opts);
+    // No picture may point at one of the answers.
+    q.pic = it.pic || (it.opts && q.opts.some(o => q.text.toLowerCase().includes(o.toLowerCase())) ? '' : Pics.of((it.base || '') + ' ' + q.text));
+    if (q.optPics.some(p => p && q.pic.includes(p))) q.optPics = q.opts.map(() => '');
     return q;
   }
-  function story() { const s = least(DTWLessons.stories.map(it => ({ s: 'story', it }))).it; return everyday ? Kids.story(s) : s; }
+  function story() { const s = least(DTWLessons.stories.map(it => ({ s: 'story', it }))).it; return Object.assign({}, everyday ? Kids.story(s) : s, { panels: QB_COMICS[s.id] }); }
   // a sentence for one speech sound: { id, sound, key, text }; sounds narrows it, e.g. ['r', 'th']
   function sound(sounds) { const e = least(QB_SOUNDS.filter(i => !sounds || sounds.includes(i.sound)).map(it => ({ s: 'sound', it }))).it; mark('sound', e); return e; }
   return { question, story, sound, mark, seen };
