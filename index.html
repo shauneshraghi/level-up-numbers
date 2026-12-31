@@ -22,7 +22,7 @@
 
 <section id="start" class="screen">
   <h1>LEVEL UP<br><em>NUMBERS</em></h1>
-  <div id="swipe"><div id="hand">👆</div>SWIPE TO START</div>
+  <div id="swipe"><div id="hand">👆</div><span id="swipeText">SWIPE TO START</span></div>
   <div class="cards">
     <button class="card" id="buyStart"><small>START NUMBER</small><b id="startValue">2</b><span id="startCost"></span></button>
     <button class="card pink" id="openStyle"><small>STYLE</small><b>👑</b><span id="styleCount"></span></button>
@@ -40,6 +40,17 @@
   </div>
 </section>
 
+<section id="homework" class="screen hidden">
+  <div id="hwCard">
+    <h2 id="hwTitle"></h2>
+    <p id="hwText"></p>
+    <p id="hwAsk"></p>
+    <div id="hwOpts"></div>
+    <p id="hwTip" aria-live="polite"></p>
+    <div id="hwDots"></div>
+  </div>
+</section>
+
 <section id="result" class="screen hidden">
   <h1 id="resultTitle"></h1>
   <div id="resultCard">
@@ -51,6 +62,8 @@
 </section>
 
 <script src="vendor/three.min.js"></script>
+<script src="lessons.js"></script>
+<script src="homework.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

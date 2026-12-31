@@ -507,15 +507,20 @@ function toStart(rebuild = true) {
   combo = 0; pedestal.visible = false; dress(); player.root.rotation.set(0, 0, 0);
   show('start'); refresh();
 }
-function show(id) { for (const s of ['start', 'style', 'result']) $(s).classList.toggle('hidden', s !== id); }
+function show(id) { for (const s of ['start', 'style', 'homework', 'result']) $(s).classList.toggle('hidden', s !== id); }
 function refresh() {
   $('levelNow').textContent = save.level; $('coinCount').textContent = fmt(save.coins); $('sound').textContent = save.sound ? '🔊' : '🔇';
   $('startValue').textContent = fmt(startNumber()); $('startCost').textContent = '💵 ' + fmt(startCost()); $('incomeValue').textContent = 'x' + incomeRate().toFixed(1); $('incomeCost').textContent = '💵 ' + fmt(incomeCost());
   $('buyStart').classList.toggle('poor', save.coins < startCost()); $('buyIncome').classList.toggle('poor', save.coins < incomeCost());
   const all = COSTUMES.concat(ACCESSORIES).filter(i => i.at); $('styleCount').textContent = all.filter(unlocked).length + '/' + all.length;
+  $('swipeText').textContent = Homework.ready() ? 'SWIPE TO START' : 'TAP FOR HOMEWORK';
   if (mode === 'start') $('fill').style.width = '0';
 }
-function begin() { if (mode !== 'start') return; mode = 'run'; show(''); shout('GO!'); sfx.big(); }
+function begin() {
+  if (mode !== 'start') return;
+  if (!Homework.ready()) { mode = 'homework'; show('homework'); Homework.open(save.level, () => { toStart(false); sfx.big(); }); return; }
+  Homework.spend(); mode = 'run'; show(''); shout('GO!'); sfx.big();
+}
 
 const MILESTONES = [[10, 'NICE!'], [100, 'GREAT!'], [1000, 'AWESOME!'], [1e4, 'AMAZING!'], [1e5, 'INCREDIBLE!'], [1e6, 'MILLION!'], [1e9, 'BILLION!']];
 function setNumber(n, text, good, color) {
@@ -746,6 +751,7 @@ function frame(now) {
   // Drop quality on devices that cannot keep up.
   if (raw < .2 && ++frames > 30) { slow = raw > .027 ? slow + 1 : Math.max(0, slow - .5); if (slow > 50) { slow = 0; if (pixelRatio > 1) { pixelRatio = Math.max(1, pixelRatio - .5); resize(); } else if (sun.castShadow) sun.castShadow = false; } }
 }
+Homework.init({ store, sfx: { good: () => sfx.good(), page: () => tone(800, .1, 'triangle') } });
 toStart(); updateCamera(0, true); requestAnimationFrame(frame);
 window.LUN = { step, get run() { return run; }, get world() { return world; }, get mode() { return mode; }, save };
 })();

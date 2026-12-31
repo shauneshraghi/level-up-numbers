@@ -9,6 +9,17 @@ A mobile-friendly 3D number runner. Drag left and right (or use the arrow keys) 
 - Walls and rollers knock blocks off your stack. Holes end the run. There is no time limit.
 - After the finish, knock down number boards for cash to spend on upgrades. Finish levels to unlock styles.
 
+## Homework before each run
+
+Each run is unlocked by a little speech and language homework (`homework.js`):
+
+- A new level asks three questions. The first is a past-tense verb; the others lean towards talking with friends and reading (what happens next), with feelings, WH questions, order of events, grammar, plurals and word meanings mixed in.
+- Every third new level is a social story to read instead. Stories are not quizzed.
+- Trying a level again asks one question.
+- A miss shows a hint and the same question stays. Nothing repeats until its list is used up.
+
+`lessons.js` is an unchanged copy of `js/lessons.js` from [dig-through-worlds](https://github.com/shauneshraghi/dig-through-worlds). Edit the words there and copy the file over. The set sizes and grade are constants at the top of `homework.js`.
+
 ## Play locally
 
 Open `index.html` in a modern browser. There is no build step: `game.js` is the game and `vendor/three.min.js` is three.js r159.
