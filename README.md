@@ -20,9 +20,15 @@ Each run is unlocked by a little speech and language homework (`homework.js`). I
 
 `lessons.js` is an unchanged copy of `js/lessons.js` from [dig-through-worlds](https://github.com/shauneshraghi/dig-through-worlds). Edit the words there and copy the file over. `names.js` swaps that game's characters for common kid names (edit the `BOYS` and `GIRLS` lists), skips questions about digging and rewords the digging lines in the stories. The set sizes and grade are constants at the top of `homework.js`.
 
+## Worlds and music
+
+Each level is in the next world: ocean (level 1), palm island, desert, crystal cave, volcano, the moon, Jupiter, snow land, jungle, then ocean again. A level always looks the same. `worlds.js` holds each world's colours, ground, scenery and horizon.
+
+`music.js` synthesises an eight-bar loop for each world, with no audio files. It is full while running, softer on the start and result screens, softest during the questions, and stops on a loss. The ♫ button turns music off by itself (saved as `lun-music`); the speaker button silences music and effects.
+
 ## Play locally
 
-Open `index.html` in a modern browser. There is no build step: `game.js` is the game and `vendor/three.min.js` is three.js r159.
+Open `index.html` in a modern browser. There is no build step: `game.js` is the game, `worlds.js` and `music.js` are its scenery and music, and `vendor/three.min.js` is three.js r159.
 
 ## Publish
 
