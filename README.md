@@ -9,6 +9,15 @@ A mobile-friendly 3D number runner. Drag left and right (or use the arrow keys) 
 - Walls and rollers knock blocks off your stack. Holes end the run. There is no time limit.
 - After the finish, knock down number boards for cash to spend on upgrades. Finish levels to unlock styles.
 
+## Split mode
+
+The STEER / SPLIT switch on the start screen picks the mode. In SPLIT a cube slides down the middle by itself and there is no steering. Tap (or press space) to split it into two cubes with half the number each, and tap again to put them together.
+
+- Numbers, walls and holes are in the middle or at both sides, so each needs one cube or two. Hitting a wall costs a fifth of the number. Holes and bigger red cubes end the run.
+- A gate doubles one cube, or adds to each of two.
+- `TAP!` shows when to tap while a kind of thing is new. The cubes join by themselves before the finish.
+- Level, cash, styles and homework are shared with STEER. `lun-slides` counts the split levels finished and sets how hard the split courses are, so the mode starts easy. `slide.js` makes the courses.
+
 ## Homework before each run
 
 Each run is unlocked by a little speech and language homework (`homework.js`). In the game it is called a power-up, never homework:
@@ -40,7 +49,7 @@ Each level is in the next world: ocean (level 1), palm island, desert, crystal c
 
 ## Play locally
 
-Open `index.html` in a modern browser. There is no build step: `game.js` is the game, `worlds.js` and `music.js` are its scenery and music, and `vendor/three.min.js` is three.js r159.
+Open `index.html` in a modern browser. There is no build step: `game.js` is the game, `slide.js` makes the split courses, `worlds.js` and `music.js` are its scenery and music, and `vendor/three.min.js` is three.js r159.
 
 ## Publish
 

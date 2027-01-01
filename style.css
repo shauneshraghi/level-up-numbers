@@ -25,6 +25,9 @@ h1{font-size:clamp(42px,12vw,76px)}h1 em{font-style:normal;color:#ffdc35}
 h2{font-size:36px}
 #swipe{margin-top:auto;margin-bottom:24px;font-size:22px;-webkit-text-stroke:5px #1c5fc4;paint-order:stroke fill;animation:pulse 1s infinite alternate}
 #hand{font-size:46px;animation:swipe 1.6s ease-in-out infinite}
+.tapping #hand{animation:none}
+#modes{display:flex;gap:6px;padding:5px;margin-bottom:12px;border-radius:20px;background:#0a3f8699}#modes button{min-height:44px;padding:8px 18px;border-radius:15px;background:none;font-size:17px}#modes button.on{background:#ff9d1c;box-shadow:0 0 0 2px #fff}
+#tap{position:fixed;z-index:2;bottom:16%;left:0;right:0;text-align:center;font-size:44px;pointer-events:none;-webkit-text-stroke:8px #7a2cd6;paint-order:stroke fill;animation:pulse .3s infinite alternate}
 .cards{display:flex;gap:10px;width:min(100%,440px)}
 .card{flex:1;padding:10px 4px;border-radius:20px;background:linear-gradient(#47b5ff,#1c78e6);border:3px solid #fff;box-shadow:0 6px 0 #0f499b;display:flex;flex-direction:column;align-items:center;gap:3px}
 .card.pink{background:linear-gradient(#ff7ad0,#e035a6);box-shadow:0 6px 0 #8f1a69}

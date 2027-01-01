@@ -17,7 +17,8 @@ const num = (v, d) => typeof v === 'number' && v >= 0 && isFinite(v) ? v : d;
 const save = {
   level: Math.max(1, Math.floor(num(store.get('best', 1), 1))), coins: num(store.get('coins', 0), 0),
   start: num(oldUpgrades.start, 0), income: num(oldUpgrades.bonus, 0),
-  costume: store.get('costume', 'classic'), accessory: store.get('accessory', 'none'), sound: store.get('sound', true)
+  costume: store.get('costume', 'classic'), accessory: store.get('accessory', 'none'), sound: store.get('sound', true),
+  mode: store.get('mode', 'run') === 'slide' ? 'slide' : 'run', slides: Math.floor(num(store.get('slides', 0), 0)) // slides: split levels finished
 };
 // Ask the browser not to clear the save when it runs short of space.
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -25,6 +26,7 @@ function persist() {
   store.set('best', save.level); store.set('coins', save.coins);
   store.set('upgrades', { start: save.start, bonus: save.income });
   store.set('costume', save.costume); store.set('accessory', save.accessory); store.set('sound', save.sound);
+  store.set('mode', save.mode); store.set('slides', save.slides);
 }
 const startNumber = () => 2 + save.start * 2;
 const startCost = () => Math.round(30 * Math.pow(1.35, save.start));
@@ -239,7 +241,13 @@ function makeCharacter(color, costume = 'classic', accessory = 'none') {
     dispose() { tex.dispose(); lm.dispose(); }
   };
 }
+// SPLIT mode: only the cube, sitting on the track.
+function asCube(ch) {
+  for (const l of [ch.armL, ch.armR, ch.legL, ch.legR]) l.visible = false;
+  ch.cube = true; ch.baseY = .74; return ch;
+}
 function animate(ch, t, state, speed = 1) {
+  if (ch.cube && (state === 'run' || state === 'idle')) state = 'slide';
   const a = t * 13 * speed + ch.phase, b = ch.body;
   b.rotation.set(0, 0, 0); b.position.y = ch.baseY;
   if (state === 'run') {
@@ -334,6 +342,7 @@ function clearWorld() {
 function buildLevel(level) {
   clearWorld();
   const rnd = random(level * 7919 + 13), pick = a => a[Math.floor(rnd() * a.length)], int = (a, b) => a + Math.floor(rnd() * (b - a + 1)), side = () => rnd() < .5 ? -1 : 1;
+  const sliding = save.mode === 'slide', course = sliding ? Slide.course(save.slides) : null;
   const group = new THREE.Group(), objects = [], holes = [], theme = Worlds.pick(level);
   const put = (type, d, x, node, extra) => { node.position.x += x; node.position.z = -d; group.add(node); const o = Object.assign({ type, d, x, node }, extra); objects.push(o); return o; };
   const cube = (d, x, color, text, extra) => put('cube', d, x, numberCube(color, text), Object.assign({ color }, extra));
@@ -394,10 +403,33 @@ function buildLevel(level) {
     }
     put('sum', d + k - 4, 0, new THREE.Group()); return k;
   };
+  // SPLIT mode: an item is in the middle lane or in both side lanes.
+  const slideItem = it => {
+    const L = Slide.LANE, lanes = two => two ? [-L, L] : [0];
+    if (it.kind === 'number') lanes(it.split).forEach((x, i) => num(it.d, x, it.v[i]));
+    else if (it.kind === 'red') lanes(!it.split).forEach((x, i) => neg(it.d, x, it.v[i]));
+    else if (it.kind === 'hole') holes.push({ from: it.d, to: it.to, split: it.split });
+    else if (it.kind === 'wall') for (const x of lanes(!it.split)) {
+      const g = new THREE.Group(); g.add(mesh(G.slab, 0xf5315f, 0, .8, 0, 1.9, 1.6, .8));
+      for (const k of [-.45, .45]) { const s = mesh(G.box, 0xffffff, k, .8, .39, .22, 1.4, .06); s.rotation.z = .5; g.add(s); }
+      put('block', it.d, x, g, { half: .95 });
+    } else if (it.kind === 'rival') {
+      const ch = asCube(makeCharacter(it.split ? 0xf23a3a : 0x35c94a)); ch.root.visible = false; put('rival', it.d, 0, ch.root, { ch, ratio: it.ratio, value: null, still: true });
+    } else {
+      const g = new THREE.Group(), signs = [['+', 0], ['×', 2], ['+', 0]], shown = [];
+      signs.forEach(([s, v], i) => {
+        const x = (i - 1) * L, panel = mesh(G.box, mat(OPC[s], { transparent: true, opacity: .55, side: THREE.DoubleSide }), x, 1.5, 0, L - .2, 2.2, .08); panel.castShadow = false;
+        g.add(panel, shown[i] = label(v ? s + v : s, 2.1, x, 1.5, .1));
+      });
+      for (let i = 0; i < 4; i++) g.add(mesh(G.cyl, 0xffffff, (i - 1.5) * L, 1.6, 0, .18, 3.2, .18));
+      put('gate', it.d, 0, g, { signs, shown, plus: it.plus });
+    }
+  };
   const goal = Math.min(270 + level * 13, 440), names = ['pairs', 'train'];
   if (level > 1) names.push('walls'); if (level > 2) names.push('rollers'); if (level > 3) names.push('holes');
   let d = 22, bag = [], round = 0;
-  while (d < goal) {
+  if (sliding) { course.items.forEach(slideItem); d = course.end; }
+  else while (d < goal) {
     for (let i = 0; i < 2; i++) {
       if (!bag.length) { bag = round ? names.slice() : ['pairs', 'train']; if (round) for (let k = bag.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [bag[k], bag[j]] = [bag[j], bag[k]]; } }
       d += collect[bag.shift()](d) + 5;
@@ -406,18 +438,18 @@ function buildLevel(level) {
     d += 4; d += signs(d); d += rivals(d); round++;
     if (level > 5 && round === 2) d += equation(d) + 6;
   }
-  d += equation(d) + 2;
+  if (!sliding) d += equation(d) + 2;
   const finish = Math.ceil((d + 8) / SLICE) * SLICE, walls = [], gap = 6.5;
   const last = finish + 14 + WALLS.length * gap + 14;
 
-  // Track slices, leaving open the half covered by a hole.
+  // Track slices, leaving open the part covered by a hole.
   const edge = mat(theme.rail);
   for (let i = -4; i * SLICE < last; i++) {
     const from = i * SLICE, h = holes.find(o => from >= o.from && from < o.to), bonus = from >= finish;
     const color = bonus ? BONUS[Math.floor((from - finish) / 12) % BONUS.length] : (Math.floor(i / 1) % 2 ? theme.a : theme.b);
-    const s = mesh(G.box, mat(color, { roughness: .7 }), h ? -h.s * HALF / 2 : 0, -.5, -(from + SLICE / 2), h ? HALF : HALF * 2, 1, SLICE); s.castShadow = false; s.receiveShadow = true; group.add(s);
-    objects.push({ type: 'floor', d: from, node: s });
-    for (const k of [-1, 1]) if (!h || h.s !== k) { const r = mesh(G.box, edge, k * (HALF + .1), -.42, -(from + SLICE / 2), .2, 1.2, SLICE); r.castShadow = false; group.add(r); objects.push({ type: 'floor', d: from, node: r }); }
+    const L = Slide.LANE, strips = !h ? [[0, HALF * 2]] : !sliding ? [[-h.s * HALF / 2, HALF]] : h.split ? [[-L, L], [L, L]] : [[0, L]]; // [middle, width]
+    for (const [x, w] of strips) { const s = mesh(G.box, mat(color, { roughness: .7 }), x, -.5, -(from + SLICE / 2), w, 1, SLICE); s.castShadow = false; s.receiveShadow = true; group.add(s); objects.push({ type: 'floor', d: from, node: s }); }
+    for (const k of [-1, 1]) if (!h || (sliding ? h.split : h.s !== k)) { const r = mesh(G.box, edge, k * (HALF + .1), -.42, -(from + SLICE / 2), .2, 1.2, SLICE); r.castShadow = false; group.add(r); objects.push({ type: 'floor', d: from, node: r }); }
   }
   // Finish arch and checkered line.
   const arch = new THREE.Group();
@@ -434,16 +466,68 @@ function buildLevel(level) {
   const podium = new THREE.Group(), pz = finish + 14 + WALLS.length * gap + 14;
   podium.add(mesh(G.cyl, 0x2f9bf0, 0, -1, 0, 22, 1.2, 22), mesh(G.cyl, 0xffffff, 0, -.6, 0, 16, 1, 16), mesh(G.cyl, 0x2f9bf0, 0, -.3, 0, 10, .8, 10)); podium.position.z = -pz; group.add(podium); objects.push({ type: 'floor', d: pz, node: podium });
   scene.add(group); scenery.set(theme); $('place').textContent = theme.name;
-  world = { group, objects, holes, finish, walls, level, theme, speed: Math.min(9.6 + level * .14, 12.5) };
+  world = { group, objects, holes, finish, walls, level, theme, slide: course, speed: sliding ? course.speed : Math.min(9.6 + level * .14, 12.5) };
 }
 
 /* ---------- game state ---------- */
-let mode = 'start', run = null, player = null, combo = 0, comboT = 0, clock = 0, shake = 0, tab = 'costume';
+let mode = 'start', run = null, player = null, twin = null, combo = 0, comboT = 0, clock = 0, shake = 0, tab = 'costume';
 function dress() {
-  if (player) { player.root.parent && player.root.parent.remove(player.root); player.dispose(); }
+  for (const ch of [player, twin]) if (ch) { scene.remove(ch.root); ch.dispose(); }
+  twin = null;
   const c = COSTUMES.find(i => i.id === save.costume && unlocked(i)) || COSTUMES[0], a = ACCESSORIES.find(i => i.id === save.accessory && unlocked(i)) || ACCESSORIES[0];
   save.costume = c.id; save.accessory = a.id;
-  player = makeCharacter(c.color, c.id, a.id); player.setText(fmt(run ? run.number : startNumber())); scene.add(player.root);
+  // The wardrobe shows the whole character, SPLIT mode two copies of its cube.
+  if (save.mode === 'slide' && mode !== 'style') {
+    player = asCube(makeCharacter(c.color, c.id)); twin = asCube(makeCharacter(c.color, c.id)); twin.root.visible = false; scene.add(twin.root);
+  } else player = makeCharacter(c.color, c.id, a.id);
+  player.setText(fmt(run ? run.number : startNumber())); scene.add(player.root);
+}
+// ----- SPLIT mode: run.gap goes from 0 (one cube) to 1 (two cubes, worth run.parts) -----
+const spread = () => { const g = run.gap; return g * g * (3 - 2 * g) * Slide.LANE; };
+const cubes = () => run.gap ? [{ x: -spread(), i: 0 }, { x: spread(), i: 1 }] : [{ x: 0, i: -1 }];
+function tap() {
+  if (mode !== 'run' || !world.slide || run.d > world.finish - 4 || clock - run.tapped < .15) return; // a second finger is not a second tap
+  run.tapped = clock; run.split = !run.split; buzz(12);
+  if (!run.gap) { run.parts = Slide.halves(run.number); run.squash = .7; sayParts('#2489f0', (a, b, n) => n + '=' + a + '+' + b); }
+  tone(run.split ? 520 : 780, .14, 'triangle', .12, 0, run.split ? 1.5 : .67);
+}
+function sayParts(edge, text) { word(text(fmt(run.parts[0]), fmt(run.parts[1]), fmt(run.number)), 0, 3.6, -run.d, '#fff', edge, 3.8); }
+function updateSplit(dt) {
+  if (run.d > world.finish - 4) run.split = false; // one cube for the number boards
+  const was = run.gap; run.gap = clamp(was + (run.split ? 5 : -5) * dt, 0, 1);
+  if (was && !run.gap) { run.shown = run.number; run.squash = 1; sayParts('#6a22c9', (a, b, n) => a + '+' + b + '=' + n); sfx.op(); burst(0, 1, -run.d, [PURPLE, 0xffffff, 0xffe45c], 12, 5, .2); }
+}
+// Change one cube. Each half stays at 1 or more and the whole at 2 or more, so it can always split.
+function change(c, op, v, text, color) {
+  const n = c.i < 0 ? run.number : run.parts[c.i], next = op === '×' ? n * v : n + v;
+  if (c.i < 0) setNumber(Math.max(2, next), text, next >= n, color, c.x);
+  else { run.parts[c.i] = clamp(Math.floor(next), 1, MAX / 2); setNumber(run.parts[0] + run.parts[1], text, next >= n, color, c.x); }
+}
+function hitSliding(o) {
+  if (o.type === 'gate') {
+    if (run.d < o.d) return;
+    o.done = true; o.fade = 1;
+    for (const c of cubes()) { const [s, v] = o.signs[Math.round(c.x / Slide.LANE) + 1]; change(c, s, v, s + fmt(v), OPC[s]); }
+    return;
+  }
+  const dz = Math.abs(o.d - run.d), c = cubes().find(c => Math.abs(c.x - o.x) < (o.type === 'block' ? o.half + .6 : 1.2));
+  if (!c || dz > 1.2) return;
+  if (o.type === 'cube') { o.done = true; o.node.visible = false; change(c, '+', o.value, (o.value > 0 ? '+' : '−') + Math.abs(o.value), o.color); }
+  else if (o.type === 'block') {
+    o.done = true; o.fly = { vx: (o.x || (Math.random() - .5)) * 3, vy: 10, vz: -12 };
+    if (run.safe > 0) return;
+    run.back = .25; run.safe = 1; shake = .6; $('flash').style.opacity = .35;
+    for (const k of cubes()) { const n = k.i < 0 ? run.number : run.parts[k.i]; change(k, '+', -Math.ceil(n * .2), k.i < 1 ? 'OUCH!' : ''); }
+  } else if (o.type === 'rival' && o.value !== null) {
+    o.done = true; if (o.ratio < 1) o.value = Math.min(o.value, run.number); // a green one stays safe
+    if (o.value > run.number) { o.cheer = true; lose('rival', o); return; }
+    o.fly = { vx: 4, vy: 11, vz: -9 }; run.eaten++; change(c, '+', o.value, '+' + fmt(o.value), 0x35c94a); shake = .2;
+  }
+}
+// Say when to tap while a kind of thing is new.
+function tapHint() {
+  const it = mode === 'run' && world.slide && world.slide.items.find(i => (i.to || i.d + 1.2) > run.d);
+  $('tap').classList.toggle('hidden', !(it && it.kind !== 'gate' && Slide.hint(it.kind, save.slides) && it.d - run.d < 11 && it.split !== run.split));
 }
 // ----- pushed blocks -----
 // The first block sits right in front of the player; new ones join the far end.
@@ -487,7 +571,7 @@ function takeEquation(o) {
 function solve(op) { const v = run.eq.v; dropNodes(run.chain); run.chain = []; run.eq = { v: null, op: null, merged: false }; burst(run.x, 1.4, -run.d - 1.4, [PURPLE, 0xffffff, 0xffe45c], 20, 7, .24); apply(op, v, PURPLE); }
 function toStart(rebuild = true) {
   mode = 'start'; if (rebuild || !world || world.level !== save.level) buildLevel(save.level);
-  run = { number: startNumber(), shown: startNumber(), d: 0, x: 0, tx: 0, y: 0, chain: [], eq: { v: null, op: null, merged: false }, squash: 0, back: 0, safe: 0, smashed: 0, eaten: 0, bonus: 0, t: 0 };
+  run = { number: startNumber(), shown: startNumber(), d: 0, x: 0, tx: 0, y: 0, chain: [], eq: { v: null, op: null, merged: false }, split: false, tapped: -1, gap: 0, parts: null, squash: 0, back: 0, safe: 0, smashed: 0, eaten: 0, bonus: 0, t: 0 };
   combo = 0; pedestal.visible = false; dress(); player.root.rotation.set(0, 0, 0);
   show('start'); refresh();
 }
@@ -498,7 +582,8 @@ function refresh() {
   $('startValue').textContent = fmt(startNumber()); $('startCost').textContent = '💵 ' + fmt(startCost()); $('incomeValue').textContent = 'x' + incomeRate().toFixed(1); $('incomeCost').textContent = '💵 ' + fmt(incomeCost());
   $('buyStart').classList.toggle('poor', save.coins < startCost()); $('buyIncome').classList.toggle('poor', save.coins < incomeCost());
   const all = COSTUMES.concat(ACCESSORIES).filter(i => i.at); $('styleCount').textContent = all.filter(unlocked).length + '/' + all.length;
-  $('swipeText').textContent = Homework.ready() ? 'SWIPE TO START' : 'TAP TO POWER UP!';
+  const slide = save.mode === 'slide'; $('start').classList.toggle('tapping', slide); document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === save.mode));
+  $('swipeText').textContent = Homework.ready() ? (slide ? 'TAP TO START' : 'SWIPE TO START') : 'TAP TO POWER UP!';
   if (mode === 'start') $('fill').style.width = '0';
 }
 function begin() {
@@ -508,13 +593,13 @@ function begin() {
 }
 
 const MILESTONES = [[10, 'NICE!'], [100, 'GREAT!'], [1000, 'AWESOME!'], [1e4, 'AMAZING!'], [1e5, 'INCREDIBLE!'], [1e6, 'MILLION!'], [1e9, 'BILLION!']];
-function setNumber(n, text, good, color) {
+function setNumber(n, text, good, color, at) {
   const before = run.number; run.number = clamp(Math.floor(n), 1, MAX); run.squash = 1;
   const y = 3.3 + run.y;
   // Alternate sides so quick hits do not cover each other.
   run.flip = !run.flip;
-  word(text, run.x + (run.flip ? 1.5 : -1.5), y, -run.d, '#fff', good ? '#1f9d3a' : '#d01f3f', 2.7);
-  burst(run.x, 1.4, -run.d - .6, good ? [color || ORANGE, 0xffe45c, 0xffffff] : [RED, 0x8f1b2a], good ? 14 : 10, 5, .2, .6);
+  if (text) word(text, at || run.x + (run.flip ? 1.5 : -1.5), y, -run.d, '#fff', good ? '#1f9d3a' : '#d01f3f', 2.7);
+  burst(at || run.x, 1.4, -run.d - .6, good ? [color || ORANGE, 0xffe45c, 0xffffff] : [RED, 0x8f1b2a], good ? 14 : 10, 5, .2, .6);
   if (good) { combo = comboT > 0 ? combo + 1 : 0; comboT = 1.6; sfx.good(); buzz(12); } else { combo = 0; sfx.bad(); buzz(50); }
   const m = MILESTONES.filter(q => before < q[0] && run.number >= q[0]).pop();
   if (m) { shout(m[1]); sfx.big(); confetti(run.x, 1, -run.d - 7, 30); burst(run.x, 1.5, -run.d, PARTY, 24, 9, .26, .9); run.ring = 1; }
@@ -544,7 +629,7 @@ function win() {
   mode = 'won'; run.t = 0; sfx.win(); shout(run.smashed >= WALLS.length ? 'MAX!' : 'LEVEL UP!'); buzz(60);
   const earned = Math.round((10 + save.level * 2 + run.smashed * 6 + run.eaten * 3) * incomeRate() * (1 + styleBonus()));
   const done = save.level, items = COSTUMES.concat(ACCESSORIES).filter(i => i.at).sort((a, b) => a.at - b.at), item = items.find(i => i.at >= done);
-  save.coins += earned; save.level++; persist();
+  save.coins += earned; save.level++; if (world.slide) save.slides++; persist();
   const from = item ? Math.max(0, ...items.filter(i => i.at < item.at).map(i => i.at)) : 0, now = item ? (done - from) / (item.at - from) : 1;
   setTimeout(() => {
     $('resultTitle').innerHTML = 'LEVEL ' + done + '<br><em>COMPLETE!</em>';
@@ -561,6 +646,7 @@ function win() {
 function hitObjects(prev) {
   for (const o of world.objects) {
     if (o.done || o.fly || o.type === 'floor' || mode !== 'run') continue;
+    if (world.slide && o.type !== 'wall') { hitSliding(o); continue; }
     if (o.type === 'gate') {
       const signAt = x => x < 0 ? o.left : o.right;
       for (let i = run.chain.length - 1; i >= 0 && run.chain[i].d >= o.d; i--) {
@@ -606,15 +692,18 @@ function updateObjects(dt) {
     if (o.type === 'gate' && o.done) { o.fade -= dt * 3; o.node.visible = o.fade > 0; o.node.scale.set(1, Math.max(.01, o.fade), 1); continue; }
     if (o.done && !o.cheer) continue;
     o.node.visible = near; if (!near) continue;
+    if (o.plus && ahead < 48) { [0, 2].forEach((i, k) => { const v = o.signs[i][1] = Math.max(1, Math.round(run.number * o.plus[k])); o.shown[i].material = labelMat('+' + fmt(v)); }); o.plus = null; }
     if (o.type === 'cube') { o.node.position.y = Math.sin(clock * 3 + o.d) * .1 + .08; o.node.rotation.y = Math.sin(clock * 2 + o.d) * .16; }
     if (o.move) { o.x = o.move.x + Math.sin(clock * o.move.sp + o.move.ph) * o.move.amp; o.node.position.x = o.x; }
     if (o.spin) o.spin.rotation.x = clock * 5;
     if (o.wobble) { o.wobble = Math.max(0, o.wobble - dt); o.node.rotation.x = -Math.sin(o.wobble * 20) * o.wobble * .12; }
     if (o.type === 'rival') {
       if (o.value === null) { if (ahead > 48) {  o.node.visible = false; continue; } o.value = Math.max(1, Math.round(run.number * o.ratio)); if (o.ratio > 1 && o.value <= run.number) o.value = run.number + 1; o.ch.setText(fmt(o.value)); o.grow = 0; }
-      const eat = o.value <= run.number; if (o.eat !== eat && !o.cheer) { o.eat = eat; const m = mat(eat ? 0x35c94a : 0xf23a3a); o.ch.root.traverse(q => { if (q.isMesh && q.material !== m && q.material === o.ch.skin) q.material = m; }); o.ch.skin = m; }
+      if (o.still && o.ratio < 1 && o.value > run.number) { o.value = run.number; o.ch.setText(fmt(o.value)); }
+      if (o.still && o.ratio > 1 && o.value <= run.number) { o.value = run.number + 1; o.ch.setText(fmt(o.value)); }
+      const eat = o.still ? o.ratio < 1 : o.value <= run.number; if (o.eat !== eat && !o.cheer) { o.eat = eat; const m = mat(eat ? 0x35c94a : 0xf23a3a); o.ch.root.traverse(q => { if (q.isMesh && q.material !== m && q.material === o.ch.skin) q.material = m; }); o.ch.skin = m; }
       if (o.cheer) { animate(o.ch, clock, 'dance'); continue; }
-      if (mode === 'run' && ahead < 34) { o.d += 2 * dt; o.node.position.z = -o.d; animate(o.ch, clock, 'run', .75); } else animate(o.ch, clock, 'idle');
+      if (mode === 'run' && ahead < 34 && !o.still) { o.d += 2 * dt; o.node.position.z = -o.d; animate(o.ch, clock, 'run', .75); } else animate(o.ch, clock, 'idle');
       o.grow = Math.min(1, o.grow + dt * 4); o.node.scale.setScalar((o.ratio > 1 ? 1.15 : .88) * o.grow * (1 + .5 * (1 - o.grow)));
     }
   }
@@ -642,12 +731,14 @@ function step(dt) {
   const p = player, prev = run.d; let state = 'idle';
   if (mode === 'run') {
     const bonus = run.d > world.finish;
-    if (keys.l) run.tx -= 9 * dt; if (keys.r) run.tx += 9 * dt;
+    if (world.slide) updateSplit(dt);
+    else if (keys.l) run.tx -= 9 * dt;
+    if (keys.r && !world.slide) run.tx += 9 * dt;
     run.tx = clamp(run.tx, -HALF + .75, HALF - .75);
     if (run.back > 0) { run.back -= dt; run.d -= 9 * dt; } else run.d += world.speed * (bonus ? 1.55 : 1) * dt;
     run.x = lerp(run.x, bonus ? 0 : run.tx, 1 - Math.exp(-dt * 16)); run.safe -= dt; state = 'run';
     if (bonus && !run.party) { run.party = true; shout('SMASH!'); sfx.big(); confetti(0, 1, -run.d - 8, 80); }
-    const h = world.holes.find(o => run.d > o.from + .5 && run.d < o.to - .3 && run.x * o.s > .35);
+    const h = world.holes.find(o => run.d > o.from + .5 && run.d < o.to - .3 && (world.slide ? (spread() > Slide.LANE / 2) !== o.split : run.x * o.s > .35));
     if (h && run.back <= 0) lose('hole'); else hitObjects(prev);
     $('fill').style.width = clamp(run.d / world.finish * 100, 0, 100) + '%';
   } else if (mode === 'lost') {
@@ -659,7 +750,7 @@ function step(dt) {
   }
   // Ease the displayed number up to the real one so the maths is visible.
   if (run.shown !== run.number) { run.shown = lerp(run.shown, run.number, 1 - Math.exp(-dt * 16)); if (Math.abs(run.shown - run.number) < Math.max(.6, run.number * .004)) run.shown = run.number; }
-  if (mode !== 'style') p.setText(fmt(Math.round(run.shown)));
+  if (mode !== 'style') p.setText(fmt(run.gap ? run.parts[0] : Math.round(run.shown)));
   animate(p, clock, state);
   if (mode === 'style') { p.root.position.set(0, .05, 296); p.root.rotation.set(0, clock * 1.1, 0); p.root.scale.setScalar(1.15); }
   else {
@@ -670,6 +761,14 @@ function step(dt) {
     p.root.scale.set(grow * (1 + w + q * .1), grow * (1 - w + q * .1), grow * (1 + w + q * .1));
     p.root.visible = !(mode === 'run' && run.safe > 0 && Math.sin(run.safe * 28) > .4);
   }
+  if (twin) {
+    const t = twin.root, a = p.root; t.visible = run.gap > 0 && a.visible;
+    if (run.gap > 0) {
+      const x = spread(); a.position.x = -x; a.scale.multiplyScalar(1 - run.gap * .14);
+      t.position.set(x, a.position.y, a.position.z); t.rotation.copy(a.rotation); t.scale.copy(a.scale); twin.setText(fmt(run.parts[1])); animate(twin, clock, state);
+    }
+  }
+  tapHint();
   if (mode === 'run') updateChain(dt);
   if (run.ring > 0) { run.ring -= dt * 1.7; ring.visible = run.ring > 0; ring.position.set(run.x, .2, -run.d); ring.scale.setScalar(2 + (1 - run.ring) * 9); ring.material.opacity = Math.max(0, run.ring); }
   updateObjects(dt); updateParticles(dt); updateWords(dt, mode === 'run' ? -(run.d - prev) : 0);
@@ -680,14 +779,14 @@ function step(dt) {
 
 /* ---------- input ---------- */
 const keys = { l: false, r: false }; let drag = null;
-function pointerDown(e) { if (e.target.closest && e.target.closest('button,#wardrobe')) return; if (mode === 'start' || mode === 'run') { drag = { id: e.pointerId, x: e.clientX }; if (mode === 'start') begin(); } }
+function pointerDown(e) { if (e.target.closest && e.target.closest('button,#wardrobe')) return; if (mode === 'run' && world.slide) { tap(); return; } if (mode === 'start' || mode === 'run') { drag = { id: e.pointerId, x: e.clientX }; if (mode === 'start') begin(); } }
 addEventListener('pointerdown', pointerDown);
 addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id || mode !== 'run') return; run.tx = clamp(run.tx + (e.clientX - drag.x) / Math.min(innerWidth, 520) * HALF * 3.1, -HALF + .75, HALF - .75); drag.x = e.clientX; });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (drag && e.pointerId === drag.id) drag = null; });
 addEventListener('blur', () => { keys.l = keys.r = false; });
 function key(e, on) {
   const k = e.key; if (k === 'ArrowLeft' || k === 'a') keys.l = on; else if (k === 'ArrowRight' || k === 'd') keys.r = on; else if (k !== ' ' && k !== 'Enter') return;
-  if (on && !e.repeat && mode === 'start' && !(e.target.closest && e.target.closest('button'))) begin();
+  if (on && !e.repeat && !(e.target.closest && e.target.closest('button'))) { if (mode === 'start') begin(); else tap(); }
 }
 addEventListener('keydown', e => key(e, true)); addEventListener('keyup', e => key(e, false));
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -701,7 +800,8 @@ $('buyIncome').onclick = () => buy($('buyIncome'), incomeCost(), 'income');
 $('sound').onclick = () => { save.sound = !save.sound; persist(); refresh(); tone(700); };
 $('music').onclick = () => { Music.toggle(); refresh(); tone(700); };
 $('next').onclick = () => { tone(800, .1, 'triangle'); toStart(); updateCamera(0, true); };
-$('openStyle').onclick = () => { mode = 'style'; pedestal.visible = true; world.group.visible = false; show('style'); wardrobe(); updateCamera(0, true); };
+$('openStyle').onclick = () => { mode = 'style'; pedestal.visible = true; world.group.visible = false; dress(); show('style'); wardrobe(); updateCamera(0, true); };
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { if (save.mode === b.dataset.mode) return; save.mode = b.dataset.mode; persist(); toStart(); tone(800, .1, 'triangle'); });
 $('openApp').onclick = () => { mode = 'app'; App.open(); micText(); show('app'); };
 const micText = () => { $('appMic').textContent = 'VOICE RECORDING: ' + (store.get('mic', true) ? 'ON' : 'OFF'); };
 $('appMic').onclick = () => { store.set('mic', !store.get('mic', true)); micText(); };

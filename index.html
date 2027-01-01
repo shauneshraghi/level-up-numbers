@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -25,12 +25,14 @@
   <div id="coins">💵 <b id="coinCount">0</b></div>
 </div>
 <div id="shout" aria-live="polite"></div>
+<div id="tap" class="hidden">👆 TAP!</div>
 
 <section id="start" class="screen">
   <button class="round" id="openApp" aria-label="For grown-ups">⚙️</button>
   <h1>LEVEL UP<br><em>NUMBERS</em></h1>
   <div id="place"></div>
   <div id="swipe"><div id="hand">👆</div><span id="swipeText">SWIPE TO START</span></div>
+  <div id="modes"><button data-mode="run">🏃 STEER</button><button data-mode="slide">🟪 SPLIT</button></div>
   <div class="cards">
     <button class="card" id="buyStart"><small>START NUMBER</small><b id="startValue">2</b><span id="startCost"></span></button>
     <button class="card pink" id="openStyle"><small>STYLE</small><b>👑</b><span id="styleCount"></span></button>
@@ -89,12 +91,13 @@
 </section>
 
 <script src="vendor/three.min.js"></script>
-<script src="question-bank.js?v=6"></script>
-<script src="voice.js?v=6"></script>
-<script src="homework.js?v=6"></script>
-<script src="app.js?v=6"></script>
-<script src="worlds.js?v=6"></script>
-<script src="music.js?v=6"></script>
-<script src="game.js?v=6"></script>
+<script src="question-bank.js?v=7"></script>
+<script src="voice.js?v=7"></script>
+<script src="homework.js?v=7"></script>
+<script src="app.js?v=7"></script>
+<script src="worlds.js?v=7"></script>
+<script src="music.js?v=7"></script>
+<script src="slide.js?v=7"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>
