@@ -781,7 +781,7 @@ function step(dt) {
 const keys = { l: false, r: false }; let drag = null;
 function pointerDown(e) { if (e.target.closest && e.target.closest('button,#wardrobe')) return; if (mode === 'run' && world.slide) { tap(); return; } if (mode === 'start' || mode === 'run') { drag = { id: e.pointerId, x: e.clientX }; if (mode === 'start') begin(); } }
 addEventListener('pointerdown', pointerDown);
-addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id || mode !== 'run') return; run.tx = clamp(run.tx + (e.clientX - drag.x) / Math.min(innerWidth, 520) * HALF * 3.1, -HALF + .75, HALF - .75); drag.x = e.clientX; });
+addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id || mode !== 'run' || world.slide) return; run.tx = clamp(run.tx + (e.clientX - drag.x) / Math.min(innerWidth, 520) * HALF * 3.1, -HALF + .75, HALF - .75); drag.x = e.clientX; });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (drag && e.pointerId === drag.id) drag = null; });
 addEventListener('blur', () => { keys.l = keys.r = false; });
 function key(e, on) {
@@ -789,6 +789,8 @@ function key(e, on) {
   if (on && !e.repeat && !(e.target.closest && e.target.closest('button'))) { if (mode === 'start') begin(); else tap(); }
 }
 addEventListener('keydown', e => key(e, true)); addEventListener('keyup', e => key(e, false));
+// A clicked top-bar button must not keep the keys.
+$('hud').addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.blur(); });
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 function buy(btn, cost, kind) {
